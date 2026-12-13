@@ -1,2 +1,8 @@
-.ideavo/project
+node_modules
+dist
+.vite
+.env
+.env.local
+*.local
 *.log
+.ideavo/project
