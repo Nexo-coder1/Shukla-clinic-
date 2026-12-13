@@ -3,14 +3,49 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0A1F44" />
+    <meta name="theme-color" content="#EAF6FF" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="description" content="Shukla Clinic — clinic and medical store management system. Dr. Ravi Shukla, Sahpau, Hathras, Uttar Pradesh." />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+
+    <!--
+      Theme + language are applied before first paint so a dark/reading session
+      never flashes a white page on load or refresh. Keep the keys in sync with
+      src/theme/ThemeProvider.tsx and src/i18n/LanguageProvider.tsx.
+    -->
+    <script>
+      (function () {
+        try {
+          var root = document.documentElement;
+          var theme = localStorage.getItem('shukla.theme');
+          if (theme !== 'light' && theme !== 'dark' && theme !== 'reading') {
+            theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+          }
+          var lang = localStorage.getItem('shukla.language');
+          if (lang !== 'en' && lang !== 'hi') {
+            lang = (navigator.language || '').toLowerCase().indexOf('hi') === 0 ? 'hi' : 'en';
+          }
+          root.classList.remove('light', 'dark', 'reading');
+          if (theme === 'dark') root.classList.add('dark');
+          if (theme === 'reading') root.classList.add('reading');
+          root.dataset.theme = theme;
+          root.lang = lang;
+          var bg = theme === 'dark' ? '#0A1F44' : theme === 'reading' ? '#F3EDDF' : '#EAF6FF';
+          root.style.backgroundColor = bg;
+          root.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', bg);
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      html { background-color: #eaf6ff; }
+      html.dark { background-color: #0a1f44; }
+      html.reading { background-color: #f3eddf; }
+      html, body { margin: 0; }
+    </style>
+
     <title>Shukla Clinic</title>
   </head>
   <body>

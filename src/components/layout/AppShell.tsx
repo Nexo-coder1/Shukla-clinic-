@@ -120,7 +120,7 @@ export function AppShell({ basePath }: { basePath: string }) {
       {mobileOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div
-            className="absolute inset-0 animate-fade-in bg-glacier-navy/50 backdrop-blur-sm"
+            className="absolute inset-0 animate-fade-in bg-overlay/60 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />

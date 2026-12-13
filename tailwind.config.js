@@ -5,8 +5,24 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
-        devanagari: ['Noto Sans Devanagari', 'Inter', 'sans-serif'],
+        // Inter first → Latin glyphs use Inter; Devanagari glyphs fall through
+        // to Noto Sans Devanagari via unicode-range. This makes mixed
+        // Hindi + English text render with the correct font per glyph.
+        sans: [
+          'Inter Variable',
+          'Inter',
+          'Noto Sans Devanagari Variable',
+          'Noto Sans Devanagari',
+          'system-ui',
+          'sans-serif',
+        ],
+        devanagari: [
+          'Noto Sans Devanagari Variable',
+          'Noto Sans Devanagari',
+          'Inter Variable',
+          'Inter',
+          'sans-serif',
+        ],
       },
       colors: {
         glacier: {
@@ -26,10 +42,13 @@ export default {
         border: 'rgb(var(--border) / <alpha-value>)',
         primary: 'rgb(var(--primary) / <alpha-value>)',
         'primary-foreground': 'rgb(var(--primary-fg) / <alpha-value>)',
+        'primary-strong': 'rgb(var(--primary-strong) / <alpha-value>)',
         accent: 'rgb(var(--accent) / <alpha-value>)',
-        success: '#16A34A',
-        warning: '#D97706',
-        danger: '#DC2626',
+        overlay: 'rgb(var(--overlay) / <alpha-value>)',
+        success: 'rgb(var(--success) / <alpha-value>)',
+        warning: 'rgb(var(--warning) / <alpha-value>)',
+        danger: 'rgb(var(--danger) / <alpha-value>)',
+        'danger-foreground': 'rgb(var(--danger-fg) / <alpha-value>)',
       },
       borderRadius: {
         xl: '0.9rem',
@@ -37,8 +56,10 @@ export default {
         '3xl': '1.5rem',
       },
       boxShadow: {
-        soft: '0 1px 2px rgb(10 31 68 / 0.04), 0 8px 24px -12px rgb(10 31 68 / 0.12)',
-        lift: '0 2px 6px rgb(10 31 68 / 0.06), 0 18px 40px -18px rgb(10 31 68 / 0.22)',
+        // Shadow colour follows the active theme so cards still read as
+        // elevated on the dark navy background.
+        soft: '0 1px 2px rgb(var(--shadow) / 0.06), 0 8px 24px -12px rgb(var(--shadow) / 0.18)',
+        lift: '0 2px 6px rgb(var(--shadow) / 0.10), 0 18px 40px -18px rgb(var(--shadow) / 0.30)',
       },
       keyframes: {
         'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },

@@ -4,8 +4,8 @@ import { cn } from '@/lib/utils'
 type Tone = 'blue' | 'sky' | 'navy' | 'green' | 'amber' | 'rose' | 'violet' | 'teal'
 
 const tones: Record<Tone, string> = {
-  blue: 'bg-glacier-blue/10 text-glacier-blue',
-  sky: 'bg-glacier-sky/20 text-glacier-blue',
+  blue: 'bg-glacier-blue/10 text-glacier-blue dark:bg-glacier-blue/20 dark:text-glacier-sky',
+  sky: 'bg-glacier-sky/20 text-glacier-blue dark:bg-glacier-sky/20 dark:text-glacier-ice',
   navy: 'bg-glacier-navy/10 text-glacier-navy dark:bg-glacier-sky/15 dark:text-glacier-ice',
   green: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
   amber: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',

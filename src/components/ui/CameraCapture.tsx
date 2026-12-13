@@ -111,7 +111,7 @@ export function CameraCapture({
           {error}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl bg-black">
+        <div className="overflow-hidden rounded-xl bg-glacier-navy">
           {preview ? (
             <img src={preview} alt="Captured preview" className="mx-auto max-h-[50vh] w-full object-contain" />
           ) : (

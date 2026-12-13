@@ -24,7 +24,7 @@ export function Tabs({
           className={cn(
             'press whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-200',
             value === item.key
-              ? 'bg-card text-foreground shadow-soft'
+              ? 'bg-card text-foreground shadow-soft ring-1 ring-border'
               : 'text-muted-foreground hover:text-foreground',
           )}
         >

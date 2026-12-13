@@ -14,11 +14,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants: Record<Variant, string> = {
   primary:
-    'bg-primary text-primary-foreground hover:brightness-110 shadow-soft',
+    'bg-primary-strong text-primary-foreground hover:brightness-110 shadow-soft',
   secondary:
     'bg-accent/15 text-primary hover:bg-accent/25 dark:text-glacier-ice',
   ghost: 'bg-transparent text-foreground hover:bg-muted',
-  danger: 'bg-danger text-white hover:brightness-110',
+  danger: 'bg-danger text-danger-foreground hover:brightness-110',
   outline: 'border border-border bg-transparent hover:bg-muted',
 }
 
@@ -48,7 +48,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       )}
       {...props}
     >
-      {loading && <Spinner className="h-4 w-4 border-white/40 border-t-current" />}
+      {loading && <Spinner className="h-4 w-4 border-transparent border-t-current" />}
       {children}
     </button>
   )

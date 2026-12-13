@@ -8,7 +8,7 @@ A single integrated web application with a public website, patient portal (no lo
 
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Zod
 - **Backend:** Firebase (Authentication, Cloud Firestore, Cloud Storage, optional Cloud Functions)
-- **Design:** Glacier Blue palette, Inter + Noto Sans Devanagari, light / dark / reading modes, EN + HI
+- **Design:** Glacier Blue palette, self-hosted Inter + Noto Sans Devanagari variable fonts (language-aware per glyph), light / dark / reading modes, EN + HI
 
 ## Features
 

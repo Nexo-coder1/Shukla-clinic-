@@ -2,7 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -34,9 +34,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     window.localStorage.setItem(STORAGE_KEY, lang)
   }, [])
 
-  useEffect(() => {
+  // Typography is handled globally: the font stack puts Inter first for Latin
+  // and Noto Sans Devanagari handles Devanagari glyphs via unicode-range, so
+  // mixed Hindi + English text always renders correctly. We only need to keep
+  // the document language attribute in sync (for spellcheck, screen readers and
+  // correct line breaking).
+  useLayoutEffect(() => {
     document.documentElement.lang = language
-    document.documentElement.classList.toggle('font-devanagari', language === 'hi')
+    document.documentElement.dataset.lang = language
   }, [language])
 
   const value = useMemo<LanguageContextValue>(

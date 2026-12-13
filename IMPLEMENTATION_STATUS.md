@@ -13,8 +13,8 @@ all routes.
 | Area | Status |
 | --- | --- |
 | Glacier Blue design tokens, Tailwind theme | Done |
-| Light / Dark / Reading themes (persisted, reduced-motion aware) | Done |
-| Inter + Noto Sans Devanagari; curated EN/HI translations (incl. module strings) | Done |
+| Light / Dark / Reading themes — token-driven, no white bleed, persisted before first paint, reduced-motion aware | Done |
+| Self-hosted Inter + Noto Sans Devanagari variable fonts (100–900), language-aware per glyph; curated EN/HI translations (incl. module strings) | Done |
 | Animation system (fade, scale, slide, toast, skeletons) | Done |
 | UI kit: Button, Card, Input, Textarea, Badge, IconTile, Modal, Toast, EmptyState, Skeleton, StatCard, PageHeader, Spinner, SearchInput, DataTable, Tabs, ConfirmDialog, StatusBadge, CameraCapture | Done |
 | Firebase init gated by `isFirebaseConfigured` | Done |
@@ -104,6 +104,28 @@ Dev server (`npm run dev -- --port 4000 --host 0.0.0.0`) serves:
 5. Fill in real clinic details in Owner → Settings. The shipped doctor details are
    editable placeholders — no qualifications, registration numbers, phone numbers or
    fees have been invented.
+
+## Theme & typography system
+
+- All colour comes from CSS custom properties in `src/styles/globals.css`
+  (`--bg`, `--surface`, `--card`, `--fg`, `--muted`, `--muted-fg`, `--border`,
+  `--primary`, `--primary-strong`, `--accent`, `--success`, `--warning`,
+  `--danger`, `--overlay`, `--shadow`). Tailwind maps them via
+  `rgb(var(--token) / <alpha-value>)`, so `bg-card`, `text-foreground`, `border-border`
+  etc. are automatically correct in every theme.
+- No component hardcodes white, black or a fixed hex colour. The only literal
+  colours are inside the printed-document stylesheet, which is always light.
+- `ThemeProvider` applies the theme in `useLayoutEffect` (before paint) and an
+  inline script in `index.html` sets the class + background before React mounts,
+  so refreshing or navigating never flashes white.
+- Fonts are bundled from `@fontsource-variable/inter` and
+  `@fontsource-variable/noto-sans-devanagari` (no Google Fonts request at runtime).
+  The global stack is `Inter Variable, Inter, Noto Sans Devanagari Variable, …`;
+  Inter covers Latin and Noto covers Devanagari via `unicode-range`, so mixed
+  Hindi + English text renders correctly with one font-family declaration.
+- Weights used: 400 regular body, 500 medium, 600 semibold, 700 bold.
+- Printed prescriptions and receipts embed the same two fonts so documents match
+  the app.
 
 ## Suggested next improvements
 

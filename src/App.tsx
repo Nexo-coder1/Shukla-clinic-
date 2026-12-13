@@ -41,13 +41,19 @@ const pageByKey: Record<string, ComponentType> = {
   settings: SettingsPage,
 }
 
-function PanelRoutes({ role, basePath }: { role: Role; basePath: string }) {
+/**
+ * Builds the route tree for one staff panel. This returns a real <Route>
+ * element (not a component) because every direct child of <Routes> must be a
+ * <Route> or a fragment.
+ */
+function panelRoute(role: Role, basePath: string) {
   const items = navGroups
     .flatMap((g) => g.items)
     .filter((i) => i.roles.includes(role) && i.path !== '')
 
   return (
     <Route
+      key={basePath}
       path={basePath}
       element={
         <RequireRole roles={[role]}>
@@ -73,11 +79,11 @@ export default function App() {
       <Route path="/staff-access" element={<StaffAccess />} />
       <Route path="/patient-access" element={<PatientAccess />} />
       <Route path="/no-access" element={<NoAccess />} />
-      <PanelRoutes role="doctor" basePath="/doctor" />
-      <PanelRoutes role="reception" basePath="/reception" />
-      <PanelRoutes role="medical" basePath="/medical" />
-      <PanelRoutes role="owner" basePath="/owner" />
-      <PanelRoutes role="superadmin" basePath="/superadmin" />
+      {panelRoute('doctor', '/doctor')}
+      {panelRoute('reception', '/reception')}
+      {panelRoute('medical', '/medical')}
+      {panelRoute('owner', '/owner')}
+      {panelRoute('superadmin', '/superadmin')}
       <Route path="*" element={<PublicHome />} />
     </Routes>
   )
