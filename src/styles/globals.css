@@ -1,0 +1,122 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- Glacier Blue design tokens ---------- */
+:root {
+  /* Light mode */
+  --bg: 234 246 255;        /* Ice White #EAF6FF */
+  --surface: 255 255 255;
+  --card: 255 255 255;
+  --fg: 10 31 68;           /* Deep Navy #0A1F44 */
+  --muted: 239 247 255;
+  --muted-fg: 71 100 140;
+  --border: 197 221 245;
+  --primary: 21 121 230;    /* Glacier Blue #1579E6 */
+  --primary-fg: 255 255 255;
+  --accent: 91 175 249;     /* Sky Blue #5BAFF9 */
+  color-scheme: light;
+}
+
+.dark {
+  --bg: 10 31 68;           /* Deep Navy */
+  --surface: 13 62 124;     /* Navy Blue */
+  --card: 15 49 95;
+  --fg: 234 246 255;        /* Ice White */
+  --muted: 17 55 104;
+  --muted-fg: 185 222 255;  /* Ice Blue */
+  --border: 30 73 128;
+  --primary: 21 121 230;
+  --primary-fg: 255 255 255;
+  --accent: 91 175 249;
+  color-scheme: dark;
+}
+
+/* Reading mode: comfortable, high-contrast paper feel */
+.reading {
+  --bg: 250 247 240;
+  --surface: 255 253 248;
+  --card: 255 253 248;
+  --fg: 24 34 50;
+  --muted: 244 239 229;
+  --muted-fg: 82 90 104;
+  --border: 226 218 203;
+  --primary: 16 95 184;
+  --primary-fg: 255 255 255;
+  --accent: 46 132 220;
+  color-scheme: light;
+}
+
+@layer base {
+  * {
+    border-color: rgb(var(--border));
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    min-height: 100dvh;
+  }
+  .reading body,
+  body.reading {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--primary));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: rgb(var(--accent) / 0.3);
+  }
+}
+
+@layer components {
+  .card-surface {
+    @apply rounded-2xl border border-border bg-card shadow-soft;
+  }
+  .hover-lift {
+    @apply transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:shadow-lift;
+  }
+  .press {
+    @apply transition-transform duration-150 ease-smooth active:scale-[0.97];
+  }
+  .skeleton {
+    @apply relative overflow-hidden bg-muted;
+  }
+  .skeleton::after {
+    content: '';
+    @apply absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/40 to-transparent dark:via-white/10;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Custom scrollbar (subtle, professional) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--border));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}

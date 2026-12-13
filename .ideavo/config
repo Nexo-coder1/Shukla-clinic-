@@ -26,7 +26,12 @@
       "port": 4000
     }
   ],
-  "deploySteps": [],
+  "deploySteps": [
+    {
+      "name": "Deploy to Firebase Hosting",
+      "command": "npx firebase-tools deploy --only hosting"
+    }
+  ],
   "cleanupFiles": [
     "node_modules",
     "dist",
