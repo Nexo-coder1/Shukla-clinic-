@@ -81,12 +81,14 @@ export default function ReportsPage() {
           <CardContent>
             <div className="flex h-40 items-end gap-2">
               {last7.map((d) => (
-                <div key={d.label} className="flex flex-1 flex-col items-center gap-1">
-                  <div
-                    className="w-full rounded-t-md bg-primary/70 transition-all duration-300"
-                    style={{ height: `${Math.max(4, (d.total / maxDay) * 100)}%` }}
-                    title={formatCurrency(d.total, locale)}
-                  />
+                <div key={d.label} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+                  <div className="flex w-full flex-1 items-end">
+                    <div
+                      className="w-full rounded-t-md bg-primary/70 transition-all duration-300"
+                      style={{ height: `${Math.max(4, (d.total / maxDay) * 100)}%` }}
+                      title={formatCurrency(d.total, locale)}
+                    />
+                  </div>
                   <span className="text-[10px] text-muted-foreground">{d.label}</span>
                 </div>
               ))}

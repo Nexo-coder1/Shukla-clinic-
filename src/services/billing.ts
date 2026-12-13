@@ -1,5 +1,4 @@
-import { doc, runTransaction, serverTimestamp } from 'firebase/firestore'
-import { requireDb, todayStr } from '@/lib/firestore'
+import { serverTimestamp, todayStr, withTransaction } from '@/lib/firestore'
 import { logAudit } from './audit'
 import type { BillItem, BillStatus } from '@/types/models'
 
@@ -28,23 +27,24 @@ function ledgerIdFor(phone: string | undefined, name: string) {
 
 /** Creates a bill with an auto number and updates the customer ledger atomically. */
 export async function createBill(input: BillInput): Promise<{ id: string; number: string; total: number }> {
-  const database = requireDb()
   const year = new Date().getFullYear()
-  const counterRef = doc(database, 'counters', `bill_${year}`)
-  const billRef = doc(database, 'bills', crypto.randomUUID())
+  const counterId = `bill_${year}`
+  const billId = crypto.randomUUID()
   const ledgerId = ledgerIdFor(input.phone, input.customerName)
-  const ledgerRef = doc(database, 'customerLedgers', ledgerId)
-  const entryRef = doc(database, 'ledgerEntries', crypto.randomUUID())
+  const entryId = crypto.randomUUID()
   const { subtotal, tax, total } = computeTotals(input.items, input.discount, input.taxPercent)
 
-  const number = await runTransaction(database, async (tx) => {
-    const counterSnap = await tx.get(counterRef)
-    const ledgerSnap = await tx.get(ledgerRef)
-    const next = (counterSnap.exists() ? Number(counterSnap.data().value ?? 0) : 0) + 1
-    tx.set(counterRef, { value: next, updatedAt: serverTimestamp() }, { merge: true })
+  const number = await withTransaction(async (tx) => {
+    const counter = await tx.get<{ value?: number }>('counters', counterId)
+    const ledger = await tx.get<{ totalBilled: number; totalPaid: number; balance: number }>(
+      'customerLedgers',
+      ledgerId,
+    )
+    const next = Number(counter?.value ?? 0) + 1
+    tx.set('counters', counterId, { value: next, updatedAt: serverTimestamp() }, { merge: true })
     const billNumber = `BILL-${year}-${String(next).padStart(4, '0')}`
 
-    tx.set(billRef, {
+    tx.set('bills', billId, {
       number: billNumber,
       patientId: input.patientId ?? null,
       customerName: input.customerName.trim(),
@@ -62,11 +62,10 @@ export async function createBill(input: BillInput): Promise<{ id: string; number
       createdAt: serverTimestamp(),
     })
 
-    const prev = ledgerSnap.exists()
-      ? (ledgerSnap.data() as { totalBilled: number; totalPaid: number; balance: number })
-      : { totalBilled: 0, totalPaid: 0, balance: 0 }
+    const prev = ledger ?? { totalBilled: 0, totalPaid: 0, balance: 0 }
     tx.set(
-      ledgerRef,
+      'customerLedgers',
+      ledgerId,
       {
         name: input.customerName.trim(),
         phone: input.phone ?? '',
@@ -77,9 +76,9 @@ export async function createBill(input: BillInput): Promise<{ id: string; number
       },
       { merge: true },
     )
-    tx.set(entryRef, {
+    tx.set('ledgerEntries', entryId, {
       ledgerId,
-      billId: billRef.id,
+      billId,
       type: 'bill',
       amount: total,
       note: billNumber,
@@ -88,8 +87,8 @@ export async function createBill(input: BillInput): Promise<{ id: string; number
     return billNumber
   })
 
-  await logAudit('create', 'bills', billRef.id, number)
-  return { id: billRef.id, number, total }
+  await logAudit('create', 'bills', billId, number)
+  return { id: billId, number, total }
 }
 
 export interface PaymentInput {
@@ -101,21 +100,19 @@ export interface PaymentInput {
 
 /** Append-only payment: never overwrites prior payments, recalculates balance. */
 export async function recordPayment(input: PaymentInput): Promise<void> {
-  const database = requireDb()
-  const billRef = doc(database, 'bills', input.billId)
-  const paymentRef = doc(database, 'payments', crypto.randomUUID())
+  const paymentId = crypto.randomUUID()
+  const entryId = crypto.randomUUID()
 
-  const info = await runTransaction(database, async (tx) => {
-    const billSnap = await tx.get(billRef)
-    if (!billSnap.exists()) throw new Error('Bill not found')
-    const bill = billSnap.data() as {
+  const info = await withTransaction(async (tx) => {
+    const bill = await tx.get<{
       number: string
       customerName: string
       phone?: string
       total: number
       paid: number
       balance: number
-    }
+    }>('bills', input.billId)
+    if (!bill) throw new Error('Bill not found')
     const amount = Number(input.amount)
     if (!amount || amount <= 0) throw new Error('Payment amount must be greater than zero')
     if (amount > Number(bill.balance) + 0.001) throw new Error('Payment exceeds outstanding balance')
@@ -125,12 +122,10 @@ export async function recordPayment(input: PaymentInput): Promise<void> {
     const status: BillStatus = balance <= 0.001 ? 'paid' : paid > 0 ? 'partial' : 'unpaid'
 
     const ledgerId = ledgerIdFor(bill.phone, bill.customerName)
-    const ledgerRef = doc(database, 'customerLedgers', ledgerId)
-    const ledgerSnap = await tx.get(ledgerRef)
-    const entryRef = doc(database, 'ledgerEntries', crypto.randomUUID())
+    const ledger = await tx.get<{ totalPaid: number; balance: number }>('customerLedgers', ledgerId)
 
-    tx.update(billRef, { paid, balance: Math.max(0, balance), status, updatedAt: serverTimestamp() })
-    tx.set(paymentRef, {
+    tx.update('bills', input.billId, { paid, balance: Math.max(0, balance), status, updatedAt: serverTimestamp() })
+    tx.set('payments', paymentId, {
       billId: input.billId,
       billNumber: bill.number,
       customerName: bill.customerName,
@@ -139,15 +134,14 @@ export async function recordPayment(input: PaymentInput): Promise<void> {
       reference: input.reference ?? '',
       createdAt: serverTimestamp(),
     })
-    if (ledgerSnap.exists()) {
-      const prev = ledgerSnap.data() as { totalPaid: number; balance: number }
-      tx.update(ledgerRef, {
-        totalPaid: Number(prev.totalPaid) + amount,
-        balance: Math.max(0, Number(prev.balance) - amount),
+    if (ledger) {
+      tx.update('customerLedgers', ledgerId, {
+        totalPaid: Number(ledger.totalPaid) + amount,
+        balance: Math.max(0, Number(ledger.balance) - amount),
         updatedAt: serverTimestamp(),
       })
     }
-    tx.set(entryRef, {
+    tx.set('ledgerEntries', entryId, {
       ledgerId,
       billId: input.billId,
       type: 'payment',

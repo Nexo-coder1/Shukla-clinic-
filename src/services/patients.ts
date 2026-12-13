@@ -1,5 +1,4 @@
-import { serverTimestamp } from 'firebase/firestore'
-import { createDoc, updateDocById } from '@/lib/firestore'
+import { createDoc, serverTimestamp, updateDocById } from '@/lib/firestore'
 import { logAudit } from './audit'
 import type { Patient } from '@/types/models'
 

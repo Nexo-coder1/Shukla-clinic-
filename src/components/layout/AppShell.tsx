@@ -9,6 +9,7 @@ import { IconTile } from '@/components/ui/IconTile'
 import { Logo } from './Logo'
 import { LanguageToggle, ThemeToggle } from './Toggles'
 import { groupTitle, navGroups } from './navConfig'
+import { DemoBanner } from './DemoBanner'
 
 export function AppShell({ basePath }: { basePath: string }) {
   const { user, signOut } = useAuth()
@@ -146,6 +147,7 @@ export function AppShell({ basePath }: { basePath: string }) {
             {t.public.staffAccess}
           </Button>
         </header>
+        <DemoBanner />
         <main className="mx-auto w-full max-w-7xl animate-fade-up p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>

@@ -1,5 +1,5 @@
-import { doc, runTransaction, serverTimestamp } from 'firebase/firestore'
-import { createDoc, requireDb, updateDocById } from '@/lib/firestore'
+import { serverTimestamp, updateDocById, withTransaction } from '@/lib/firestore'
+import { createDoc } from '@/lib/firestore'
 import { logAudit } from './audit'
 import type { PrescriptionItem, PrescriptionRevision, PrescriptionStatus } from '@/types/models'
 
@@ -16,17 +16,16 @@ export interface CreatePrescriptionInput {
 
 /** Generates a unique prescription number atomically, then writes the record. */
 export async function createPrescription(input: CreatePrescriptionInput): Promise<{ id: string; number: string }> {
-  const database = requireDb()
   const year = new Date().getFullYear()
-  const counterRef = doc(database, 'counters', `prescription_${year}`)
-  const prescRef = doc(database, 'prescriptions', crypto.randomUUID())
+  const counterId = `prescription_${year}`
+  const prescId = crypto.randomUUID()
 
-  const number = await runTransaction(database, async (tx) => {
-    const snap = await tx.get(counterRef)
-    const next = (snap.exists() ? Number(snap.data().value ?? 0) : 0) + 1
-    tx.set(counterRef, { value: next, updatedAt: serverTimestamp() }, { merge: true })
+  const number = await withTransaction(async (tx) => {
+    const counter = await tx.get<{ value?: number }>('counters', counterId)
+    const next = Number(counter?.value ?? 0) + 1
+    tx.set('counters', counterId, { value: next, updatedAt: serverTimestamp() }, { merge: true })
     const rxNumber = `RX-${year}-${String(next).padStart(4, '0')}`
-    tx.set(prescRef, {
+    tx.set('prescriptions', prescId, {
       number: rxNumber,
       consultationId: input.consultationId ?? null,
       patientId: input.patientId,
@@ -42,8 +41,8 @@ export async function createPrescription(input: CreatePrescriptionInput): Promis
     return rxNumber
   })
 
-  await logAudit('create', 'prescriptions', prescRef.id, number)
-  return { id: prescRef.id, number }
+  await logAudit('create', 'prescriptions', prescId, number)
+  return { id: prescId, number }
 }
 
 export async function setPrescriptionStatus(id: string, status: PrescriptionStatus) {
@@ -84,7 +83,7 @@ export async function requestSubstitution(id: string, medicineName: string, alte
 export async function resolveSubstitution(id: string, approve: boolean) {
   await updateDocById('prescriptions', id, {
     substitutionRequest: null,
-    status: approve ? 'sent' : 'sent',
+    status: 'sent',
   })
   await logAudit('substitution-decision', 'prescriptions', id, approve ? 'approved' : 'rejected')
 }

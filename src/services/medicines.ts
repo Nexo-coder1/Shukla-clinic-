@@ -1,5 +1,4 @@
-import { doc, runTransaction, serverTimestamp } from 'firebase/firestore'
-import { createDoc, requireDb, todayStr, updateDocById } from '@/lib/firestore'
+import { addDays, createDoc, serverTimestamp, todayStr, updateDocById, withTransaction } from '@/lib/firestore'
 import { logAudit } from './audit'
 import type { Medicine, MedicineBatch } from '@/types/models'
 
@@ -10,9 +9,9 @@ export function isExpired(expiryDate: string): boolean {
 
 export function isNearExpiry(expiryDate: string, days = 60): boolean {
   if (!expiryDate) return false
-  const d = new Date(expiryDate + 'T00:00:00')
-  d.setDate(d.getDate() + days)
-  return expiryDate >= todayStr() && todayStr(d) >= expiryDate
+  const today = todayStr()
+  if (expiryDate < today) return false
+  return expiryDate <= addDays(today, days)
 }
 
 export interface MedicineInput {
@@ -58,11 +57,10 @@ export interface BatchInput {
 
 /** Stock-in: creates a batch and records the movement atomically. */
 export async function addBatch(input: BatchInput): Promise<string> {
-  const database = requireDb()
-  const batchRef = doc(database, 'medicineBatches', crypto.randomUUID())
-  const movementRef = doc(database, 'stockMovements', crypto.randomUUID())
-  await runTransaction(database, async (tx) => {
-    tx.set(batchRef, {
+  const batchId = crypto.randomUUID()
+  const movementId = crypto.randomUUID()
+  await withTransaction(async (tx) => {
+    tx.set('medicineBatches', batchId, {
       medicineId: input.medicineId,
       medicineName: input.medicineName,
       batchNo: input.batchNo,
@@ -71,18 +69,18 @@ export async function addBatch(input: BatchInput): Promise<string> {
       mrp: Number(input.mrp),
       createdAt: serverTimestamp(),
     })
-    tx.set(movementRef, {
+    tx.set('stockMovements', movementId, {
       medicineId: input.medicineId,
       medicineName: input.medicineName,
-      batchId: batchRef.id,
+      batchId,
       type: 'in',
       quantity: Number(input.quantity),
       reason: 'stock-in',
       createdAt: serverTimestamp(),
     })
   })
-  await logAudit('stock-in', 'medicineBatches', batchRef.id, `${input.medicineName} +${input.quantity}`)
-  return batchRef.id
+  await logAudit('stock-in', 'medicineBatches', batchId, `${input.medicineName} +${input.quantity}`)
+  return batchId
 }
 
 /** Deducts quantity from a specific batch inside a transaction (expiry guarded). */
@@ -93,16 +91,14 @@ export async function deductFromBatch(
   refId?: string,
 ) {
   if (isExpired(batch.expiryDate)) throw new Error(`Batch ${batch.batchNo} is expired and cannot be dispensed.`)
-  const database = requireDb()
-  const batchRef = doc(database, 'medicineBatches', batch.id)
-  const movementRef = doc(database, 'stockMovements', crypto.randomUUID())
-  await runTransaction(database, async (tx) => {
-    const snap = await tx.get(batchRef)
-    if (!snap.exists()) throw new Error('Batch not found')
-    const available = Number(snap.data().quantity ?? 0)
+  const movementId = crypto.randomUUID()
+  await withTransaction(async (tx) => {
+    const current = await tx.get<{ quantity?: number }>('medicineBatches', batch.id)
+    if (!current) throw new Error('Batch not found')
+    const available = Number(current.quantity ?? 0)
     if (available < quantity) throw new Error(`Insufficient stock in batch ${batch.batchNo}`)
-    tx.update(batchRef, { quantity: available - quantity, updatedAt: serverTimestamp() })
-    tx.set(movementRef, {
+    tx.update('medicineBatches', batch.id, { quantity: available - quantity, updatedAt: serverTimestamp() })
+    tx.set('stockMovements', movementId, {
       medicineId: batch.medicineId,
       medicineName: batch.medicineName,
       batchId: batch.id,

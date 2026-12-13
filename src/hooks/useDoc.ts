@@ -1,31 +1,31 @@
 import { useEffect, useRef, useState } from 'react'
-import { doc, onSnapshot } from 'firebase/firestore'
-import { db, isFirebaseConfigured } from '@/lib/firebase'
+import { subscribeDoc } from '@/lib/firestore'
 
 export function useDoc<T>(collectionName: string, id: string | null) {
   const [data, setData] = useState<T | null>(null)
-  const [loading, setLoading] = useState(Boolean(id) && isFirebaseConfigured)
+  const [loading, setLoading] = useState(Boolean(id))
   const [error, setError] = useState<string | null>(null)
   const mounted = useRef(true)
 
   useEffect(() => {
     mounted.current = true
-    if (!isFirebaseConfigured || !db || !id) {
+    if (!id) {
       setLoading(false)
       setData(null)
       return
     }
     setLoading(true)
-    const unsub = onSnapshot(
-      doc(db, collectionName, id),
-      (snap) => {
+    const unsub = subscribeDoc<T>(
+      collectionName,
+      id,
+      (row) => {
         if (!mounted.current) return
-        setData(snap.exists() ? ({ id: snap.id, ...(snap.data() as object) } as T) : null)
+        setData(row)
         setLoading(false)
       },
-      (err) => {
+      (message) => {
         if (!mounted.current) return
-        setError(err.message)
+        setError(message)
         setLoading(false)
       },
     )

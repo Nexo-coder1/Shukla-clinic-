@@ -58,7 +58,7 @@ export default function StaffPage() {
   const columns: Column<StaffMember>[] = [
     {
       key: 'name',
-      header: t.mod.patientName,
+      header: t.mod.staffName,
       render: (s) => (
         <div className="flex items-center gap-3">
           <span className="grid h-9 w-9 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary">

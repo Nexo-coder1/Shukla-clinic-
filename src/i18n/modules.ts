@@ -3,6 +3,7 @@
  * Kept separate to keep the base dictionary readable.
  */
 export const moduleEn = {
+  staffName: 'Staff name',
   newAppointment: 'New appointment',
   bookAppointment: 'Book appointment',
   walkIn: 'Walk-in',
@@ -200,6 +201,7 @@ export const moduleEn = {
   enterPhoneToTrack: 'Enter your mobile number to track your token.',
   track: 'Track',
   noActiveToken: 'No active token found for this number today.',
+  trackLinkHint: 'Open the tracking link shared by the clinic to see your token.',
   doctorNow: 'Doctor now',
   aboutDoctor: 'About the doctor',
   galleryTitle: 'Clinic gallery',
@@ -209,6 +211,7 @@ export const moduleEn = {
 } as const
 
 export const moduleHi = {
+  staffName: 'स्टाफ़ का नाम',
   newAppointment: 'नया अपॉइंटमेंट',
   bookAppointment: 'अपॉइंटमेंट बुक करें',
   walkIn: 'वॉक-इन',
@@ -406,6 +409,7 @@ export const moduleHi = {
   enterPhoneToTrack: 'अपना टोकन देखने के लिए मोबाइल नंबर दर्ज करें।',
   track: 'देखें',
   noActiveToken: 'आज इस नंबर के लिए कोई सक्रिय टोकन नहीं मिला।',
+  trackLinkHint: 'अपना टोकन देखने के लिए क्लिनिक द्वारा दिया गया ट्रैकिंग लिंक खोलें।',
   doctorNow: 'अभी डॉक्टर',
   aboutDoctor: 'डॉक्टर के बारे में',
   galleryTitle: 'क्लिनिक गैलरी',

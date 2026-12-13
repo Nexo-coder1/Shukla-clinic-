@@ -8,7 +8,6 @@ import { Input, Label } from '@/components/ui/Input'
 import { Textarea } from '@/components/ui/Textarea'
 import { cn } from '@/lib/utils'
 import { createDoc } from '@/lib/firestore'
-import { isFirebaseConfigured } from '@/lib/firebase'
 
 export function FeedbackForm() {
   const { t } = useLanguage()
@@ -22,10 +21,6 @@ export function FeedbackForm() {
     e.preventDefault()
     if (!name.trim() || !message.trim()) {
       notify(t.mod.required, 'warning')
-      return
-    }
-    if (!isFirebaseConfigured) {
-      notify(t.common.notConfigured, 'warning')
       return
     }
     try {

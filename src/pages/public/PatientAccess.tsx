@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ShieldCheck, Activity, CalendarCheck, Search } from 'lucide-react'
 import { useLanguage } from '@/i18n/LanguageProvider'
+import { isDemoMode, listCollection, todayStr } from '@/lib/firestore'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Input, Label } from '@/components/ui/Input'
@@ -9,17 +10,53 @@ import { IconTile } from '@/components/ui/IconTile'
 import { Logo } from '@/components/layout/Logo'
 import { LanguageToggle, ThemeToggle } from '@/components/layout/Toggles'
 import { FeedbackForm } from '@/components/public/FeedbackForm'
+import { useToast } from '@/components/ui/Toast'
+import type { QueueToken } from '@/types/models'
 
 export default function PatientAccess() {
   const { t } = useLanguage()
+  const { notify } = useToast()
   const navigate = useNavigate()
   const [code, setCode] = useState('')
+  const [looking, setLooking] = useState(false)
 
-  function track() {
+  async function track() {
     const raw = code.trim()
     if (!raw) return
-    const id = raw.includes('/') ? raw.split('/').filter(Boolean).pop() ?? '' : raw
-    if (id) navigate(`/track/${id}`)
+    if (raw.includes('/')) {
+      const id = raw.split('/').filter(Boolean).pop() ?? ''
+      if (id) navigate(`/track/${id}`)
+      return
+    }
+    const digits = raw.replace(/\D/g, '')
+    if (digits.length < 10) {
+      navigate(`/track/${raw}`)
+      return
+    }
+    // Looking a token up by phone is only possible in Demo Mode: in production
+    // the queue is staff-readable and patients use the unguessable tracking link.
+    if (!isDemoMode) {
+      notify(t.mod.trackLinkHint, 'warning')
+      return
+    }
+    setLooking(true)
+    try {
+      const rows = await listCollection<QueueToken>('queueTokens', {
+        wheres: [
+          ['phone', '==', digits],
+          ['date', '==', todayStr()],
+        ],
+        orderBy: [['tokenNumber', 'desc']],
+        limitTo: 1,
+      })
+      const latest = rows[0]
+      if (latest) navigate(`/track/${latest.id}`)
+      else notify(t.mod.noActiveToken, 'warning')
+    } catch (err) {
+      notify(err instanceof Error ? err.message : t.mod.somethingWrong, 'error')
+    } finally {
+      setLooking(false)
+    }
   }
 
   return (
@@ -35,27 +72,25 @@ export default function PatientAccess() {
       </header>
 
       <main className="mx-auto max-w-3xl space-y-5 px-4 py-10 sm:px-6">
-        <Card className="p-6">
+        <Card className="rounded-[2rem] p-6 sm:p-8">
           <IconTile icon={ShieldCheck} tone="green" size="lg" />
           <h1 className="mt-4 text-xl font-semibold text-foreground">{t.auth.patientAccess}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{t.auth.patientAccessDesc}</p>
 
           <div className="mt-5">
             <Label>{t.mod.enterPhoneToTrack}</Label>
-            <div className="flex gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row">
               <Input
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                placeholder="/track/…"
+                placeholder="9876543210"
+                inputMode="numeric"
                 onKeyDown={(e) => e.key === 'Enter' && track()}
               />
-              <Button onClick={track}>
+              <Button onClick={track} loading={looking}>
                 <Search className="h-4 w-4" /> {t.mod.track}
               </Button>
             </div>
-            <p className="mt-2 text-xs text-muted-foreground">
-              {t.dashboard.phaseNote}
-            </p>
           </div>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2">

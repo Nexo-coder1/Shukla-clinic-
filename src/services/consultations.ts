@@ -1,5 +1,4 @@
-import { serverTimestamp } from 'firebase/firestore'
-import { createDoc, todayStr, updateDocById } from '@/lib/firestore'
+import { createDoc, serverTimestamp, todayStr, updateDocById } from '@/lib/firestore'
 import { logAudit } from './audit'
 
 export interface ConsultationInput {

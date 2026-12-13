@@ -8,7 +8,7 @@ export function Logo({ compact, className }: { compact?: boolean; className?: st
         <Activity className="h-5 w-5" strokeWidth={2.4} />
       </span>
       {!compact && (
-        <span className="text-[15px] font-semibold leading-tight text-foreground">
+        <span className="whitespace-nowrap text-[15px] font-semibold leading-tight text-foreground">
           Shukla <span className="text-primary">Clinic</span>
         </span>
       )}

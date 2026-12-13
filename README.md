@@ -35,12 +35,24 @@ A single integrated web application with a public website, patient portal (no lo
 
 ```bash
 npm install
-cp .env.example .env      # fill in your Firebase web config
+cp .env.example .env      # fill in your Firebase web config (optional for demo)
 npm run dev               # http://localhost:4000
 ```
 
 Create the staff accounts and `users/{uid}` role documents as described in
 [USER_ROLES.md](USER_ROLES.md), then deploy rules with `firebase deploy --only firestore,storage`.
+
+### Demo Mode
+
+If Firebase is **not** configured, the app automatically runs in **Demo Mode** on a
+localStorage-backed sample database, so every screen works without any backend.
+
+- Open **Staff Access** and pick a role (Owner, Doctor, Reception, Medical Store,
+  Super Admin). Demo password: `demo1234`.
+- All data is fictional sample data. Use the **Reset demo data** button in the
+  amber banner to restore the seed.
+- Public booking, live queue and token tracking work end-to-end in demo mode.
+- Add `VITE_FIREBASE_*` values to `.env` to switch to real Firebase — no code changes needed.
 
 ## Scripts
 

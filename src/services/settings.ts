@@ -1,7 +1,6 @@
-import { doc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore'
-import { db, isFirebaseConfigured } from '@/lib/firebase'
-import type { ClinicSettings } from '@/types/models'
 import { useEffect, useState } from 'react'
+import { serverTimestamp, setDocById, subscribeDoc } from '@/lib/firestore'
+import type { ClinicSettings } from '@/types/models'
 
 export const defaultClinicSettings: ClinicSettings = {
   id: 'clinic',
@@ -24,19 +23,14 @@ export const defaultClinicSettings: ClinicSettings = {
 
 export function useClinicSettings() {
   const [settings, setSettings] = useState<ClinicSettings>(defaultClinicSettings)
-  const [loading, setLoading] = useState(isFirebaseConfigured)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!isFirebaseConfigured || !db) {
-      setLoading(false)
-      return
-    }
-    const unsub = onSnapshot(
-      doc(db, 'clinicSettings', 'clinic'),
-      (snap) => {
-        if (snap.exists()) {
-          setSettings({ ...defaultClinicSettings, ...(snap.data() as Partial<ClinicSettings>), id: 'clinic' })
-        }
+    const unsub = subscribeDoc<Partial<ClinicSettings>>(
+      'clinicSettings',
+      'clinic',
+      (row) => {
+        if (row) setSettings({ ...defaultClinicSettings, ...row, id: 'clinic' })
         setLoading(false)
       },
       () => setLoading(false),
@@ -48,10 +42,9 @@ export function useClinicSettings() {
 }
 
 export async function saveClinicSettings(patch: Partial<ClinicSettings>) {
-  if (!db) throw new Error('Firebase is not configured')
-  await setDoc(
-    doc(db, 'clinicSettings', 'clinic'),
-    { ...patch, id: 'clinic', updatedAt: serverTimestamp() },
-    { merge: true },
-  )
+  await setDocById('clinicSettings', 'clinic', {
+    ...patch,
+    id: 'clinic',
+    updatedAt: serverTimestamp(),
+  })
 }
