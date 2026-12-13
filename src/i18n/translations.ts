@@ -1,3 +1,5 @@
+import { moduleEn, moduleHi } from './modules'
+
 export type Language = 'en' | 'hi'
 
 /**
@@ -113,6 +115,7 @@ export const translations = {
       emptyTitle: 'No records yet',
       emptyDesc: 'Records will appear here once they are created in the connected backend.',
     },
+    mod: moduleEn,
   },
   hi: {
     common: {
@@ -222,6 +225,7 @@ export const translations = {
       emptyTitle: 'अभी कोई रिकॉर्ड नहीं',
       emptyDesc: 'जुड़े हुए बैकएंड में रिकॉर्ड बनने पर वे यहाँ दिखाई देंगे।',
     },
+    mod: moduleHi,
   },
 } as const
 

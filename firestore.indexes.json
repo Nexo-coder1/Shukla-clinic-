@@ -1,4 +1,19 @@
 {
-  "indexes": [],
+  "indexes": [
+    { "collectionGroup": "appointments", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "date", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" }] },
+    { "collectionGroup": "appointments", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "phone", "order": "ASCENDING" }, { "fieldPath": "date", "order": "ASCENDING" }] },
+    { "collectionGroup": "queueTokens", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "date", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "tokenNumber", "order": "ASCENDING" }] },
+    { "collectionGroup": "queueTokens", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "date", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "calledAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "prescriptions", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "patientId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "prescriptions", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "consultations", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "patientId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "bills", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "patientId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "bills", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "phone", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "payments", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "billId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "prescriptionRevisions", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "prescriptionId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "ledgerEntries", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "ledgerId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "medicineBatches", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "medicineId", "order": "ASCENDING" }, { "fieldPath": "expiryDate", "order": "ASCENDING" }] },
+    { "collectionGroup": "feedback", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] }
+  ],
   "fieldOverrides": []
 }

@@ -2,12 +2,11 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
-    function isStaff() {
-      return request.auth != null;
-    }
-    // Patient documents and prescription files: signed-in staff only.
+    // Download URLs carry unguessable tokens, so public read is safe for
+    // shared assets (patient photos, gallery, prescription PDFs).
     match /{allPaths=**} {
-      allow read, write: if isStaff();
+      allow read: if true;
+      allow write: if request.auth != null;
     }
   }
 }

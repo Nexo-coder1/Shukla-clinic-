@@ -1,20 +1,50 @@
+import type { ComponentType } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { RequireRole } from '@/auth/RequireRole'
 import { AppShell } from '@/components/layout/AppShell'
 import { navGroups } from '@/components/layout/navConfig'
 import type { Role } from '@/auth/AuthProvider'
 import PublicHome from '@/pages/public/PublicHome'
+import LiveQueuePage from '@/pages/public/LiveQueuePage'
+import TrackTokenPage from '@/pages/public/TrackTokenPage'
 import PatientAccess from '@/pages/public/PatientAccess'
 import StaffAccess from '@/pages/auth/StaffAccess'
 import NoAccess from '@/pages/auth/NoAccess'
 import DashboardPage from '@/pages/dashboard/DashboardPage'
-import ModulePage from '@/pages/modules/ModulePage'
+import AppointmentsPage from '@/pages/appointments/AppointmentsPage'
+import PatientsPage from '@/pages/patients/PatientsPage'
+import QueuePage from '@/pages/queue/QueuePage'
+import ConsultationsPage from '@/pages/consultations/ConsultationsPage'
+import PrescriptionsPage from '@/pages/prescriptions/PrescriptionsPage'
+import MedicalStorePage from '@/pages/medical-store/MedicalStorePage'
+import InventoryPage from '@/pages/inventory/InventoryPage'
+import BillingPage from '@/pages/billing/BillingPage'
+import PaymentsPage from '@/pages/payments/PaymentsPage'
+import UdhaarPage from '@/pages/udhaar/UdhaarPage'
+import ReportsPage from '@/pages/reports/ReportsPage'
+import StaffPage from '@/pages/staff/StaffPage'
+import SettingsPage from '@/pages/settings/SettingsPage'
+
+const pageByKey: Record<string, ComponentType> = {
+  appointments: AppointmentsPage,
+  patients: PatientsPage,
+  queue: QueuePage,
+  consultations: ConsultationsPage,
+  prescriptions: PrescriptionsPage,
+  medicalStore: MedicalStorePage,
+  inventory: InventoryPage,
+  billing: BillingPage,
+  payments: PaymentsPage,
+  udhaar: UdhaarPage,
+  reports: ReportsPage,
+  staff: StaffPage,
+  settings: SettingsPage,
+}
 
 function PanelRoutes({ role, basePath }: { role: Role; basePath: string }) {
-  const paths = navGroups
+  const items = navGroups
     .flatMap((g) => g.items)
     .filter((i) => i.roles.includes(role) && i.path !== '')
-    .map((i) => i.path)
 
   return (
     <Route
@@ -26,9 +56,10 @@ function PanelRoutes({ role, basePath }: { role: Role; basePath: string }) {
       }
     >
       <Route index element={<DashboardPage />} />
-      {paths.map((p) => (
-        <Route key={p} path={p} element={<ModulePage />} />
-      ))}
+      {items.map((item) => {
+        const Page = pageByKey[item.key]
+        return Page ? <Route key={item.path} path={item.path} element={<Page />} /> : null
+      })}
     </Route>
   )
 }
@@ -37,6 +68,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<PublicHome />} />
+      <Route path="/live-queue" element={<LiveQueuePage />} />
+      <Route path="/track/:id" element={<TrackTokenPage />} />
       <Route path="/staff-access" element={<StaffAccess />} />
       <Route path="/patient-access" element={<PatientAccess />} />
       <Route path="/no-access" element={<NoAccess />} />

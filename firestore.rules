@@ -3,53 +3,170 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isSignedIn() {
+    function signedIn() {
       return request.auth != null;
     }
 
     function role() {
-      return request.auth != null
+      return signedIn()
         ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
         : null;
     }
 
     function hasRole(r) {
-      return isSignedIn() && role() == r;
+      return signedIn() && role() == r;
     }
 
     function isStaff() {
-      return isSignedIn() && role() in ['doctor', 'reception', 'medical', 'owner', 'superadmin'];
+      return signedIn() && role() in ['doctor', 'reception', 'medical', 'owner', 'superadmin'];
     }
 
-    // Staff profile documents — readable by the user themselves; managed by owner/superadmin.
+    function isOwner() {
+      return hasRole('owner') || hasRole('superadmin');
+    }
+
+    // ---- Staff accounts (roles live here; never client-assigned at signup) ----
     match /users/{uid} {
-      allow read: if isSignedIn() && (request.auth.uid == uid || hasRole('owner') || hasRole('superadmin'));
+      allow read: if signedIn() && (request.auth.uid == uid || isOwner());
       allow write: if hasRole('superadmin') || (hasRole('owner') && request.auth.uid != uid);
     }
 
-    // Public online appointment requests: anonymous create allowed, staff read.
+    match /staff/{id} {
+      allow read, write: if isOwner();
+    }
+
+    // ---- Public content ----
+    match /clinicSettings/{id} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    match /feedback/{id} {
+      allow create: if request.resource.data.status == 'pending'
+        && request.resource.data.rating is number
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5;
+      allow read: if resource.data.status == 'approved' || isStaff();
+      allow update, delete: if isOwner();
+    }
+
+    // Aggregates and doctor availability are safe to expose publicly.
+    match /queueStats/{id} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
+    match /doctorStatus/{id} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
+    // ---- Appointments ----
     match /appointments/{id} {
       allow create: if request.resource.data.status == 'requested'
         && request.resource.data.source == 'online';
       allow read, update, delete: if isStaff();
     }
 
-    // Clinical + financial collections: staff only, with per-role write restrictions.
-    match /{collection}/{id} {
-      allow read: if isStaff();
-      allow write: if isStaff();
+    // ---- Queue tokens: capability link (single get) only; listing is staff-only ----
+    match /queueTokens/{id} {
+      allow get: if true;
+      allow list: if isStaff();
+      allow create, update, delete: if isStaff();
     }
 
-    // Sensitive audit + settings: owner/superadmin only.
+    // ---- Clinical records ----
+    match /patients/{id} {
+      allow read: if isStaff();
+      allow write: if hasRole('doctor') || hasRole('reception') || isOwner();
+    }
+
+    match /consultations/{id} {
+      allow read: if isStaff();
+      allow write: if hasRole('doctor') || isOwner();
+    }
+
+    match /prescriptions/{id} {
+      allow read: if isStaff();
+      allow write: if hasRole('doctor') || hasRole('medical') || isOwner();
+    }
+
+    match /prescriptionRevisions/{id} {
+      allow read: if isStaff();
+      allow create: if hasRole('doctor') || isOwner();
+      allow update, delete: if false;
+    }
+
+    match /doctorBreaks/{id} {
+      allow read: if isStaff();
+      allow write: if hasRole('doctor') || hasRole('reception') || isOwner();
+    }
+
+    // ---- Medical store ----
+    match /medicines/{id} {
+      allow read: if isStaff();
+      allow write: if hasRole('medical') || isOwner();
+    }
+
+    match /medicineBatches/{id} {
+      allow read: if isStaff();
+      allow write: if hasRole('medical') || isOwner();
+    }
+
+    match /stockMovements/{id} {
+      allow read: if isStaff();
+      allow create: if hasRole('medical') || isOwner();
+      allow update, delete: if false;
+    }
+
+    // ---- Billing & Udhaar ----
+    match /bills/{id} {
+      allow read: if isStaff();
+      allow write: if hasRole('medical') || hasRole('reception') || isOwner();
+    }
+
+    match /payments/{id} {
+      allow read: if isStaff();
+      allow create: if hasRole('medical') || hasRole('reception') || isOwner();
+      allow update, delete: if false;
+    }
+
+    match /customerLedgers/{id} {
+      allow read: if isStaff();
+      allow write: if hasRole('medical') || hasRole('reception') || isOwner();
+    }
+
+    match /ledgerEntries/{id} {
+      allow read: if isStaff();
+      allow create: if hasRole('medical') || hasRole('reception') || isOwner();
+      allow update, delete: if false;
+    }
+
+    // ---- System ----
+    match /whatsappTemplates/{id} {
+      allow read: if isStaff();
+      allow write: if isOwner();
+    }
+
+    match /notifications/{id} {
+      allow read: if isStaff();
+      allow create, update: if isStaff();
+      allow delete: if isOwner();
+    }
+
     match /auditLogs/{id} {
-      allow read, write: if hasRole('owner') || hasRole('superadmin');
+      allow read: if isOwner();
+      allow create: if isStaff();
+      allow update, delete: if false;
     }
-    match /clinicSettings/{id} {
-      allow read: if true;
-      allow write: if hasRole('owner') || hasRole('superadmin');
+
+    match /counters/{id} {
+      allow read, write: if isStaff();
     }
-    match /staff/{id} {
-      allow read, write: if hasRole('owner') || hasRole('superadmin');
+
+    // Fallback: any other collection is staff-only.
+    match /{collection}/{id} {
+      allow read, write: if isStaff();
     }
   }
 }
