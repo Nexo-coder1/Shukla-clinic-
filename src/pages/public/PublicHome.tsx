@@ -78,22 +78,7 @@ export default function PublicHome() {
       ? t.public.doctorNowClosed
       : t.public.doctorNowPaused
   const StatusIcon = running ? CheckCircle2 : state === 'closed' ? DoorClosed : Clock
-  const statusTone = running
-    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-    : state === 'closed'
-      ? 'bg-muted text-muted-foreground'
-      : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
   const dotTone = running ? 'bg-emerald-500' : state === 'closed' ? 'bg-muted-foreground' : 'bg-amber-500'
-  const stateLabel =
-    state === 'available'
-      ? t.mod.available
-      : state === 'in-consultation'
-        ? t.mod.inConsultation
-        : state === 'break'
-          ? t.mod.onBreak
-          : state === 'unavailable'
-            ? t.mod.unavailable
-            : t.mod.closed
 
   async function handleBook(e: React.FormEvent) {
     e.preventDefault()
@@ -132,13 +117,13 @@ export default function PublicHome() {
   }
 
   const services = [
-    { icon: Stethoscope, tone: 'green' as const, title: t.public.consultation, desc: t.public.consultationDesc },
-    { icon: Pill, tone: 'rose' as const, title: t.public.pharmacy, desc: t.public.pharmacyDesc },
-    { icon: ShieldCheck, tone: 'violet' as const, title: t.public.records, desc: t.public.recordsDesc },
+    { icon: Stethoscope, tone: 'green' as const, title: t.public.consultation, desc: t.public.consultationDesc, img: '/images/consultation.webp' },
+    { icon: Pill, tone: 'rose' as const, title: t.public.pharmacy, desc: t.public.pharmacyDesc, img: '/images/pharmacy.webp' },
+    { icon: ShieldCheck, tone: 'violet' as const, title: t.public.records, desc: t.public.recordsDesc, img: '/images/care.webp' },
   ]
 
   const gallery = settings.gallery ?? []
-  const doctorPhoto = settings.doctorPhotoUrl || '/demo-doctor.svg'
+  const doctorPhoto = settings.doctorPhotoUrl || '/images/doctor-avatar.webp'
 
   return (
     <div className="min-h-dvh bg-background">
@@ -183,59 +168,67 @@ export default function PublicHome() {
               </div>
             </div>
 
-            {/* Big, bold doctor status card */}
-            <Card className="animate-fade-up relative overflow-hidden rounded-[2rem] p-6 [animation-delay:80ms] sm:p-8">
-              <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/10 blur-2xl" />
-              <div className="pointer-events-none absolute -bottom-20 -left-10 h-44 w-44 rounded-full bg-accent/20 blur-2xl" />
-              <div className="relative">
-                <div className="flex items-center gap-4">
+            {/* Photo-forward doctor card with a live status overlay */}
+            <div className="animate-fade-up relative [animation-delay:80ms]">
+              <div className="relative overflow-hidden rounded-[2rem] border border-border bg-card shadow-lift">
+                <div className="relative aspect-[4/5] w-full sm:aspect-[5/5]">
                   <img
                     src={doctorPhoto}
                     alt={settings.doctorName}
-                    className="h-24 w-24 shrink-0 rounded-[1.5rem] border-4 border-card object-cover shadow-soft sm:h-28 sm:w-28"
+                    className="h-full w-full object-cover object-top"
+                    loading="eager"
+                    fetchPriority="high"
                   />
-                  <div className="min-w-0">
-                    <p className="truncate text-xl font-semibold text-foreground sm:text-2xl">{settings.doctorName}</p>
-                    {settings.qualifications && (
-                      <p className="truncate text-sm text-muted-foreground">{settings.qualifications}</p>
-                    )}
-                    <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary">
+                  {/* soft gradient so the caption always reads */}
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+
+                  <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-black/35 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md">
                       <span className={`h-2 w-2 animate-pulse rounded-full ${dotTone}`} /> {t.public.liveNow}
-                    </p>
+                    </span>
+                    <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white backdrop-blur-md">
+                      {settings.experience || settings.qualifications || t.mod.doctorStatus}
+                    </span>
                   </div>
-                </div>
 
-                <div className={`mt-5 flex items-center gap-3 rounded-2xl p-4 ${statusTone}`}>
-                  <StatusIcon className="h-8 w-8 shrink-0" strokeWidth={2.2} />
-                  <div className="min-w-0">
-                    <p className="text-lg font-bold leading-tight sm:text-xl">{headline}</p>
-                    <p className="text-xs opacity-80">{stateLabel} · {t.public.doctorStatusSub}</p>
+                  <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+                    <p className="text-2xl font-bold tracking-tight text-white">{settings.doctorName}</p>
+                    {settings.qualifications && (
+                      <p className="mt-0.5 text-sm text-white/85">{settings.qualifications}</p>
+                    )}
+                    <div className="mt-3 inline-flex items-center gap-2 rounded-2xl bg-white/15 px-3.5 py-2 text-white backdrop-blur-md">
+                      <StatusIcon className="h-5 w-5 shrink-0" strokeWidth={2.2} />
+                      <span className="text-sm font-semibold">{headline}</span>
+                    </div>
                   </div>
-                </div>
-
-                <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                  <div className="rounded-2xl bg-muted/60 p-3">
-                    <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{t.mod.currentToken}</p>
-                    <p className="mt-1 text-lg font-bold text-foreground">{stats?.currentToken ? `#${stats.currentToken}` : '—'}</p>
-                  </div>
-                  <div className="rounded-2xl bg-muted/60 p-3">
-                    <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{t.mod.patientsAhead}</p>
-                    <p className="mt-1 text-lg font-bold text-foreground">{stats?.waiting ?? 0}</p>
-                  </div>
-                  <div className="rounded-2xl bg-muted/60 p-3">
-                    <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{t.public.timings}</p>
-                    <p className="mt-1 text-sm font-semibold leading-tight text-foreground">{settings.timings?.morning || '—'}</p>
-                  </div>
-                </div>
-
-                <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
-                  <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" /> {settings.location}</span>
-                  {settings.phone && (
-                    <span className="inline-flex items-center gap-1.5"><Phone className="h-4 w-4" /> {settings.phone}</span>
-                  )}
                 </div>
               </div>
-            </Card>
+
+              {/* floating live-stats card */}
+              <div className="relative -mt-8 mx-4 rounded-2xl border border-border bg-card/95 p-3 shadow-lift backdrop-blur-md sm:mx-6">
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t.mod.currentToken}</p>
+                    <p className="mt-0.5 text-lg font-bold text-foreground">{stats?.currentToken ? `#${stats.currentToken}` : '—'}</p>
+                  </div>
+                  <div className="border-x border-border">
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t.mod.patientsAhead}</p>
+                    <p className="mt-0.5 text-lg font-bold text-foreground">{stats?.waiting ?? 0}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t.public.timings}</p>
+                    <p className="mt-0.5 text-xs font-bold leading-tight text-foreground">{settings.timings?.morning || '—'}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4 text-primary" /> {settings.location}</span>
+            {settings.phone && (
+              <span className="inline-flex items-center gap-1.5"><Phone className="h-4 w-4 text-primary" /> {settings.phone}</span>
+            )}
           </div>
         </section>
 
@@ -243,10 +236,23 @@ export default function PublicHome() {
           <h2 className="mb-5 text-xl font-semibold text-foreground">{t.public.services}</h2>
           <div className="grid gap-4 sm:grid-cols-3">
             {services.map((s) => (
-              <Card key={s.title} className="hover-lift rounded-[1.75rem] p-6">
-                <IconTile icon={s.icon} tone={s.tone} size="lg" />
-                <h3 className="mt-4 text-base font-semibold text-foreground">{s.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{s.desc}</p>
+              <Card key={s.title} className="group hover-lift overflow-hidden rounded-[1.75rem] p-0">
+                <div className="relative aspect-[16/10] w-full overflow-hidden">
+                  <img
+                    src={s.img}
+                    alt={s.title}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    loading="lazy"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
+                  <div className="absolute bottom-3 left-3">
+                    <IconTile icon={s.icon} tone={s.tone} size="md" />
+                  </div>
+                </div>
+                <div className="p-5">
+                  <h3 className="text-base font-semibold text-foreground">{s.title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{s.desc}</p>
+                </div>
               </Card>
             ))}
           </div>

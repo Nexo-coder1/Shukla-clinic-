@@ -1,5 +1,6 @@
-import type { ComponentType } from 'react'
+import { useCallback, useState, type ComponentType } from 'react'
 import { Route, Routes } from 'react-router-dom'
+import { SplashScreen } from '@/components/layout/SplashScreen'
 import { RequireRole } from '@/auth/RequireRole'
 import { AppShell } from '@/components/layout/AppShell'
 import { navGroups } from '@/components/layout/navConfig'
@@ -70,9 +71,32 @@ function panelRoute(role: Role, basePath: string) {
   )
 }
 
+const SPLASH_KEY = 'shukla.splash.shown'
+
+function readSplashDone(): boolean {
+  try {
+    return window.sessionStorage.getItem(SPLASH_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 export default function App() {
+  const [splashDone, setSplashDone] = useState(readSplashDone)
+
+  const finishSplash = useCallback(() => {
+    try {
+      window.sessionStorage.setItem(SPLASH_KEY, '1')
+    } catch {
+      /* ignore */
+    }
+    setSplashDone(true)
+  }, [])
+
   return (
-    <Routes>
+    <>
+      {!splashDone && <SplashScreen onDone={finishSplash} />}
+      <Routes>
       <Route path="/" element={<PublicHome />} />
       <Route path="/live-queue" element={<LiveQueuePage />} />
       <Route path="/track/:id" element={<TrackTokenPage />} />
@@ -85,6 +109,7 @@ export default function App() {
       {panelRoute('owner', '/owner')}
       {panelRoute('superadmin', '/superadmin')}
       <Route path="*" element={<PublicHome />} />
-    </Routes>
+      </Routes>
+    </>
   )
 }
