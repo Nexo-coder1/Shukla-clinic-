@@ -157,6 +157,32 @@ export function QuickLink({
     </Link>
   );
 }
+export function ActionTile({
+  to,
+  icon,
+  title,
+  hint,
+  primary = false,
+}: {
+  to: string;
+  icon: ReactNode;
+  title: string;
+  hint: string;
+  primary?: boolean;
+}) {
+  return (
+    <Link className={`action-tile${primary ? " primary" : ""}`} to={to}>
+      <div className="tile-head">
+        <span className="icon-tile">{icon}</span>
+        <ArrowUpRight className="tile-arrow" size={22} />
+      </div>
+      <div>
+        <h3>{title}</h3>
+        <p>{hint}</p>
+      </div>
+    </Link>
+  );
+}
 export function Notice({
   children,
   tone = "",

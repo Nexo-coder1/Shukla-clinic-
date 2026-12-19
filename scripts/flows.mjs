@@ -15,7 +15,7 @@ const settle = () => page.waitForTimeout(400)
 await step('customer shop portfolio (no login)', async () => {
   await page.goto(base + '/customer/s/sharma')
   await page.getByRole('heading', { name: 'Sharma Medical Store', level: 1 }).waitFor()
-  await page.getByRole('link', { name: /Request medicine/ }).first().waitFor()
+  await page.getByRole('link', { name: /Dawa maangein/ }).first().waitFor()
 })
 
 await step('customer closed shop shows next opening', async () => {
@@ -77,7 +77,7 @@ await step('shop login sample credentials', async () => {
   await page.goto(base + '/shop/login')
   await page.getByRole('button', { name: 'Fill demo details' }).click()
   await page.getByRole('button', { name: /Enter demo workspace/ }).click()
-  await page.getByRole('heading', { name: /A good day starts/ }).waitFor()
+  await page.getByRole('link', { name: /New bill/ }).waitFor()
 })
 
 await step('shop open/closed toggle persists', async () => {
@@ -91,7 +91,7 @@ await step('shop open/closed toggle persists', async () => {
 
 await step('shop reply to customer request visible to customer', async () => {
   await page.goto(base + '/shop/requests')
-  const card = page.locator('.card').filter({ hasText: 'Dolo 650' }).last()
+  const card = page.locator('.card').filter({ hasText: 'Aarav Kumar' }).first()
   await card.getByLabel('Note to customer').fill('Ready at counter 2. Bring your prescription.')
   await card.getByRole('button', { name: 'Ready' }).click()
   await card.getByText('Reply saved').waitFor()
@@ -147,7 +147,7 @@ await step('admin login and support reply', async () => {
   await page.goto(base + '/admin/login')
   await page.getByRole('button', { name: 'Fill demo details' }).click()
   await page.getByRole('button', { name: /Enter demo workspace/ }).click()
-  await page.getByRole('heading', { name: /A clearer view/ }).waitFor()
+  await page.getByRole('link', { name: /Support/ }).waitFor()
   await page.goto(base + '/admin/tickets')
   await page.locator('.admin-ticket').first().click()
   await page.getByLabel(/Support reply/).fill('Thanks for the report. We are checking the bill correction steps and will reply within the target.')
@@ -161,7 +161,7 @@ await step('admin private details need access reason', async () => {
   await page.getByText(/Enter a nonempty access reason/).waitFor()
   await page.getByLabel(/Access reason/).fill('Support follow-up demo')
   await page.getByRole('button', { name: /Record reason & view details/ }).click()
-  await page.getByText('Owner').first().waitFor()
+  await page.getByText('Owner', { exact: true }).first().waitFor()
 })
 
 await step('admin city toggle + audit log', async () => {
@@ -169,8 +169,10 @@ await step('admin city toggle + audit log', async () => {
   const first = page.locator('.card').filter({ hasText: 'Sadabad' }).first()
   await first.getByRole('button').click()
   await settle()
+  await page.getByRole('button', { name: 'Confirm change' }).click()
+  await settle()
   await page.goto(base + '/admin/logs')
-  await page.getByText(/City|cities/i).first().waitFor()
+  await page.getByText(/City Sadabad set/i).first().waitFor()
 })
 
 await step('admin data rights progression', async () => {
@@ -186,6 +188,41 @@ await step('profile consent save', async () => {
   await page.getByLabel('Mobile number').fill('9876502222')
   await page.getByRole('button', { name: 'Save profile' }).click()
   await page.getByText(/saved locally/).waitFor()
+})
+
+
+await step('gateway offers three separate apps', async () => {
+  await page.goto(base + '/')
+  await page.getByRole('heading', { name: /Kaun sa app kholna hai/ }).waitFor()
+  for (const name of [/Customer/, /Shop owner/, /Super admin/]) {
+    await page.getByRole('link', { name }).first().waitFor()
+  }
+})
+
+await step('kebab menu shows all functions as icon tiles', async () => {
+  await page.goto(base + '/customer/s/sharma')
+  await page.getByRole('button', { name: 'Open app menu' }).click()
+  await page.getByRole('navigation', { name: /Customer navigation/ }).waitFor()
+  for (const label of ['Shop', 'Find', 'Request', 'My requests', 'Reviews', 'Timings']) {
+    await page.getByRole('link', { name: new RegExp(label) }).first().waitFor()
+  }
+  await page.getByRole('button', { name: 'Close menu' }).click()
+})
+
+await step('billing bag shows count and stepper', async () => {
+  await page.goto(base + '/shop/bill/new')
+  await page.getByRole('button', { name: 'Add one Dolo 650' }).first().click()
+  await page.getByText(/Your bag/).waitFor()
+  await page.getByText(/1 dawai/).waitFor()
+})
+
+await step('shop routes are all reachable from kebab menu', async () => {
+  await page.goto(base + '/shop')
+  await page.getByRole('button', { name: 'Open app menu' }).click()
+  for (const label of ['Home', 'New bill', 'Requests', 'Stock', 'Expiry', 'Bill book', 'Udhaar', 'Reports', 'Shop QR', 'Settings']) {
+    await page.getByRole('link', { name: new RegExp(label) }).first().waitFor()
+  }
+  await page.getByRole('button', { name: 'Close menu' }).click()
 })
 
 console.log(results.join('\n'))

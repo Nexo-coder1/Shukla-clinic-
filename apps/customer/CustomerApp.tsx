@@ -45,6 +45,7 @@ import {
   PageTitle,
   QuickLink,
   SearchBox,
+  ActionTile,
   Steps,
 } from "../../packages/shared/ui";
 import "./customer.css";
@@ -231,28 +232,33 @@ function Portfolio() {
           </div>
         </div>
       </section>
-      <section className="pharmacy-actions" aria-label="Shop actions">
-        <Link to={shopUrl("request", shop.id)} className="pharmacy-action primary">
-          <span className="icon-tile"><Pill /></span>
-          <span><strong>Request medicine</strong><small>Dawa maangein</small></span>
-          <ArrowRight size={18} />
-        </Link>
-        <Link to={shopUrl("requests", shop.id)} className="pharmacy-action">
-          <span className="icon-tile"><MessageCircle /></span>
-          <span><strong>My requests</strong><small>Status dekhein</small></span>
-          <ArrowRight size={18} />
-        </Link>
-        <Link to={shopUrl("timings", shop.id)} className="pharmacy-action">
-          <span className="icon-tile"><Clock3 /></span>
-          <span><strong>Timings</strong><small>{shop.open ? "Open now" : "Plan visit"}</small></span>
-          <ArrowRight size={18} />
-        </Link>
-        <Link to="/customer/help" className="pharmacy-action">
-          <span className="icon-tile"><HeartHandshake /></span>
-          <span><strong>Get help</strong><small>Chat & support</small></span>
-          <ArrowRight size={18} />
-        </Link>
-      </section>
+      <div className="action-grid">
+        <ActionTile
+          to={shopUrl("request", shop.id)}
+          icon={<Pill />}
+          title="Dawa maangein"
+          hint="3 easy steps"
+          primary
+        />
+        <ActionTile
+          to={shopUrl("requests", shop.id)}
+          icon={<MessageCircle />}
+          title="My requests"
+          hint="See shop reply"
+        />
+        <ActionTile
+          to={shopUrl("search", shop.id)}
+          icon={<Search />}
+          title="Find medicine"
+          hint="Check catalogue"
+        />
+        <ActionTile
+          to={shopUrl("timings", shop.id)}
+          icon={<Clock3 />}
+          title="Timings"
+          hint={shop.open ? "Open now" : "Plan visit"}
+        />
+      </div>
       <section className="customer-search-banner">
         <div>
           <div className="eyebrow">LESS GUESSWORK. FEWER EXTRA TRIPS.</div>

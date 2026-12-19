@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import {
   Component,
   useEffect,
@@ -15,16 +16,37 @@ import {
   useNavigate,
 } from "react-router-dom";
 import {
+  AlertTriangle,
   ArrowRight,
+  Building2,
   Check,
   ChevronDown,
+  Clock3,
   Download,
+  FileBarChart,
+  FileText,
   HeartHandshake,
+  Home,
+  Inbox,
+  LayoutDashboard,
+  LifeBuoy,
   LogOut,
-  Menu,
-  MessageCircle,
+  MapPin,
+  MoreVertical,
+  Package,
+  Pill,
+  QrCode,
+  Receipt,
+  RotateCcw,
+  ScrollText,
+  Search,
+  Settings as SettingsIcon,
   ShieldCheck,
+  SlidersHorizontal,
+  Star,
   User,
+  Wallet,
+  X,
 } from "lucide-react";
 import CustomerApp from "../apps/customer/CustomerApp";
 import ShopApp from "../apps/shop/ShopApp";
@@ -46,36 +68,57 @@ const names: Record<Role, string> = {
   shop: "Shop owner",
   admin: "Super admin",
 };
-const menus: Record<Role, [string, string][]> = {
+type MenuItem = {
+  path: string;
+  title: string;
+  hint: string;
+  icon: ReactNode;
+};
+const menus: Record<Role, MenuItem[]> = {
   customer: [
-    ["", "Shop portfolio"],
-    ["search", "Find a medicine"],
-    ["request", "Request medicine"],
-    ["requests", "My requests"],
-    ["reviews", "Reviews"],
-    ["timings", "Opening hours"],
+    { path: "", title: "Shop", hint: "Your pharmacy", icon: <Home /> },
+    { path: "search", title: "Find", hint: "Search dawa", icon: <Search /> },
+    { path: "request", title: "Request", hint: "3 easy steps", icon: <Pill /> },
+    { path: "requests", title: "My requests", hint: "Track replies", icon: <Inbox /> },
+    { path: "reviews", title: "Reviews", hint: "Ratings", icon: <Star /> },
+    { path: "timings", title: "Timings", hint: "Open / closed", icon: <Clock3 /> },
   ],
   shop: [
-    ["", "Dashboard"],
-    ["bill/new", "New bill"],
-    ["stock", "Medicine & stock"],
-    ["expiry", "Expiry alerts"],
-    ["requests", "Request inbox"],
-    ["bills", "Bill book"],
-    ["udhaar", "Udhaar accounts"],
-    ["reports", "Reports"],
-    ["qr", "Shop QR"],
-    ["settings", "Shop settings"],
+    { path: "", title: "Home", hint: "Today at a glance", icon: <LayoutDashboard /> },
+    { path: "bill/new", title: "New bill", hint: "3 easy steps", icon: <Receipt /> },
+    { path: "requests", title: "Requests", hint: "Customer dawa", icon: <Inbox /> },
+    { path: "stock", title: "Stock", hint: "Medicines", icon: <Package /> },
+    { path: "expiry", title: "Expiry", hint: "Batch alerts", icon: <AlertTriangle /> },
+    { path: "bills", title: "Bill book", hint: "Receipts", icon: <FileText /> },
+    { path: "udhaar", title: "Udhaar", hint: "Credit khaata", icon: <Wallet /> },
+    { path: "reports", title: "Reports", hint: "Sales & CSV", icon: <FileBarChart /> },
+    { path: "qr", title: "Shop QR", hint: "Share shop", icon: <QrCode /> },
+    { path: "settings", title: "Settings", hint: "Shop details", icon: <SettingsIcon /> },
   ],
   admin: [
-    ["", "Dashboard"],
-    ["shops", "Shop directory"],
-    ["tickets", "Support desk"],
-    ["reports", "Reports"],
-    ["cities", "City controls"],
-    ["policies", "Policy drafts"],
-    ["rights", "Data rights"],
-    ["logs", "Audit trail"],
+    { path: "", title: "Home", hint: "Overview", icon: <LayoutDashboard /> },
+    { path: "shops", title: "Shops", hint: "Directory", icon: <Building2 /> },
+    { path: "tickets", title: "Support", hint: "Tickets", icon: <LifeBuoy /> },
+    { path: "reports", title: "Reports", hint: "Exports", icon: <FileBarChart /> },
+    { path: "cities", title: "Cities", hint: "Availability", icon: <MapPin /> },
+    { path: "policies", title: "Policies", hint: "Drafts", icon: <ScrollText /> },
+    { path: "rights", title: "Data rights", hint: "Requests", icon: <ShieldCheck /> },
+    { path: "logs", title: "Audit trail", hint: "Activity", icon: <SlidersHorizontal /> },
+  ],
+};
+const accountLinks: Record<Role, [string, string][]> = {
+  customer: [
+    ["profile", "Profile & choices"],
+    ["privacy", "My data & policies"],
+    ["help", "Help & guide"],
+  ],
+  shop: [
+    ["profile", "Profile & choices"],
+    ["help", "Help & guide"],
+  ],
+  admin: [
+    ["profile", "Profile & choices"],
+    ["help", "Help & guide"],
   ],
 };
 function read(key: string) {
@@ -103,6 +146,59 @@ function Logo() {
         </span>
       </span>
     </span>
+  );
+}
+function Gateway() {
+  const apps: { role: Role; path: string; icon: ReactNode; blurb: string }[] = [
+    {
+      role: "customer",
+      path: "/customer",
+      icon: <Pill />,
+      blurb: "Dawa maangein, shop ka reply dekhein.",
+    },
+    {
+      role: "shop",
+      path: "/shop",
+      icon: <Receipt />,
+      blurb: "Bill banayein, stock aur requests sambhalein.",
+    },
+    {
+      role: "admin",
+      path: "/admin",
+      icon: <ShieldCheck />,
+      blurb: "Shops, support aur city controls dekhein.",
+    },
+  ];
+  return (
+    <main className="gateway">
+      <div className="gateway-inner">
+        <Logo />
+        <div className="gateway-head">
+          <span className="eyebrow">ONE DEMO ACCOUNT · THREE APPS</span>
+          <h1>Kaun sa app kholna hai?</h1>
+          <p>
+            Teeno alag apps hain, par demo data aur account ek hi hai. Koi bhi
+            card chunein.
+          </p>
+        </div>
+        <div className="gateway-grid">
+          {apps.map((app) => (
+            <Link className="gateway-card" to={app.path} key={app.role}>
+              <span className="gateway-icon">{app.icon}</span>
+              <b>{names[app.role]}</b>
+              <p>{app.blurb}</p>
+              <span className="gateway-open">
+                Kholo <ArrowRight size={20} />
+              </span>
+            </Link>
+          ))}
+        </div>
+        <p className="gateway-note">
+          Frontend demo only · Sample data saved in this browser · No real
+          payments or medical advice.
+        </p>
+      </div>
+    </main>
   );
 }
 function Splash({ role }: { role: Role }) {
@@ -797,7 +893,6 @@ function Shell({ role }: { role: Role }) {
     navigate = useNavigate(),
     data = useData();
   const [menu, setMenu] = useState(false),
-    [chat, setChat] = useState(false),
     [cookies, setCookies] = useState(false),
     [optional, setOptional] = useState(false),
     [cookieChanged, setCookieChanged] = useState(0),
@@ -812,13 +907,6 @@ function Shell({ role }: { role: Role }) {
     window.scrollTo(0, 0);
     document.title = `${names[role]} | Dawai Dukan Helper`;
   }, [location.pathname, role]);
-  useEffect(() => {
-    function outside(e: MouseEvent) {
-      if (!menuRef.current?.contains(e.target as Node)) setMenu(false);
-    }
-    document.addEventListener("click", outside);
-    return () => document.removeEventListener("click", outside);
-  }, []);
   useEffect(() => {
     document.documentElement.style.fontSize = large ? "18px" : "16px";
     write("ddh-large-text", large ? "1" : "0");
@@ -840,92 +928,103 @@ function Shell({ role }: { role: Role }) {
             <span className="workspace-label">{names[role]} workspace</span>
             <div ref={menuRef} className="menu-wrap">
               <button
-                className="profile-menu-button"
-                aria-label="Open profile and navigation menu"
+                className="kebab-button"
+                aria-label="Open app menu"
                 aria-expanded={menu}
+                aria-controls="main-menu"
                 onClick={() => setMenu(!menu)}
               >
-                <span className="avatar">
-                  {role === "shop" ? (
-                    <img src="/images/doctor-avatar.webp" alt="" />
-                  ) : (
-                    <User size={18} />
-                  )}
-                </span>
-                <span className="menu-text">
-                  {role === "customer" ? "My space" : "Workspace"}
-                </span>
-                <Menu size={19} />
+                {menu ? <X /> : <MoreVertical />}
+                <span className="kebab-label">Menu</span>
               </button>
-              {menu && (
-                <nav
-                  className="menu-panel"
-                  aria-label={`${names[role]} navigation`}
-                  onKeyDown={(e) => {
-                    if (e.key === "Escape") setMenu(false);
-                  }}
-                >
-                  <div className="menu-title">{names[role]} / DEMO</div>
-                  {menus[role].map(([path, title]) => (
-                    <Link
-                      className={
-                        location.pathname ===
-                        `/${role}${path ? "/" + path : ""}`
-                          ? "active"
-                          : ""
-                      }
-                      key={path}
-                      to={`/${role}/${path}`}
-                    >
-                      {title}
-                      <ArrowRight size={14} />
-                    </Link>
-                  ))}
-                  <div className="menu-divider" />
-                  {[
-                    ["profile", "Profile & choices"],
-                    ["privacy", "My data & policies"],
-                    ["help", "Help & guide"],
-                  ].map(([path, title]) => (
-                    <Link key={path} to={`/${role}/${path}`}>
-                      {title}
-                    </Link>
-                  ))}
-                  <button
-                    onClick={() => {
-                      setCookies(true);
-                      setMenu(false);
+              {menu &&
+                createPortal(
+                  <>
+                    <div className="menu-scrim" onClick={() => setMenu(false)} />
+                    <nav
+                    id="main-menu"
+                    className="menu-panel"
+                    aria-label={`${names[role]} navigation`}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") setMenu(false);
                     }}
                   >
-                    Cookie preferences
-                  </button>
-                  <button onClick={() => setLarge(!large)}>
-                    {large ? "Standard" : "Larger"} text size
-                  </button>
-                  <button
-                    onClick={() => {
-                      setReset(true);
-                      setMenu(false);
-                    }}
-                  >
-                    Reset sample data
-                  </button>
-                  {authenticated ? (
-                    <button
-                      onClick={() => {
-                        write(`ddh-session-${role}`, "");
-                        setAuthenticated(false);
-                        navigate(`/${role}/login`);
-                      }}
-                    >
-                      <LogOut size={16} />
-                      Sign out
-                    </button>
-                  ) : (
-                    <Link to={`/${role}/login`}>Demo login</Link>
-                  )}
-                </nav>
-              )}
+                    <div className="menu-panel-head">
+                      <div>
+                        <b>{names[role]}</b>
+                        <small>Demo workspace · All tasks</small>
+                      </div>
+                      <button
+                        type="button"
+                        className="icon-button"
+                        aria-label="Close menu"
+                        onClick={() => setMenu(false)}
+                      >
+                        <X />
+                      </button>
+                    </div>
+                    <div className="menu-grid">
+                      {menus[role].map((item) => (
+                        <Link
+                          className={
+                            location.pathname ===
+                            `/${role}${item.path ? "/" + item.path : ""}`
+                              ? "menu-tile active"
+                              : "menu-tile"
+                          }
+                          key={item.path || "home"}
+                          to={`/${role}/${item.path}`}
+                        >
+                          <span className="menu-tile-icon">{item.icon}</span>
+                          <b>{item.title}</b>
+                          <small>{item.hint}</small>
+                        </Link>
+                      ))}
+                    </div>
+                    <div className="menu-divider" />
+                    <div className="menu-list">
+                      {accountLinks[role].map(([path, title]) => (
+                        <Link key={path} to={`/${role}/${path}`}>
+                          {title}
+                        </Link>
+                      ))}
+                      <button
+                        onClick={() => {
+                          setCookies(true);
+                          setMenu(false);
+                        }}
+                      >
+                        Cookie preferences
+                      </button>
+                      <button onClick={() => setLarge(!large)}>
+                        {large ? "Standard text size" : "Larger text size"}
+                      </button>
+                      <button
+                        onClick={() => {
+                          setReset(true);
+                          setMenu(false);
+                        }}
+                      >
+                        <RotateCcw size={16} /> Reset sample data
+                      </button>
+                      {authenticated ? (
+                        <button
+                          onClick={() => {
+                            write(`ddh-session-${role}`, "");
+                            setAuthenticated(false);
+                            navigate(`/${role}/login`);
+                          }}
+                        >
+                          <LogOut size={16} /> Sign out
+                        </button>
+                      ) : (
+                        <Link to={`/${role}/login`}>Demo login</Link>
+                      )}
+                      </div>
+                    </nav>
+                  </>,
+                  document.body,
+                )}
             </div>
           </div>
         </div>
@@ -1004,22 +1103,6 @@ function Shell({ role }: { role: Role }) {
           everyday care in India
         </small>
       </footer>
-      <button
-        className="chat-fab"
-        onClick={() => setChat(true)}
-        aria-label="Open help chat"
-      >
-        <MessageCircle size={21} />
-        <span>Madad chahiye?</span>
-      </button>
-      {chat && (
-        <Modal
-          title="Your everyday helping hand"
-          onClose={() => setChat(false)}
-        >
-          <Chat role={role} />
-        </Modal>
-      )}
       <CookieBanner
         changed={cookieChanged}
         openSettings={() => setCookies(true)}
@@ -1127,7 +1210,8 @@ export default function App() {
         />
         <Route path="/shop/*" element={<Shell key="shop" role="shop" />} />
         <Route path="/admin/*" element={<Shell key="admin" role="admin" />} />
-        <Route path="*" element={<Navigate to="/customer" replace />} />
+        <Route path="/" element={<Gateway />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </ErrorBoundary>
   );

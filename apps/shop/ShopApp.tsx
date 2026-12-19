@@ -10,20 +10,18 @@ import {
 } from "react-router-dom";
 import {
   ArrowRight,
-  Clock,
   Package,
   Receipt,
   Inbox,
   Plus,
-  TrendingUp,
   Wallet,
-  Settings as SettingsIcon,
   Mic,
   Printer,
   Download,
-  ShieldCheck,
   Sun,
   AlertTriangle,
+  FileText,
+  FileBarChart,
   QrCode,
 } from "lucide-react";
 import {
@@ -47,7 +45,7 @@ import {
   SearchBox,
   Modal,
   Back,
-  QuickLink,
+  ActionTile,
   Notice,
 } from "../../packages/shared/ui";
 import "./shop.css";
@@ -111,51 +109,16 @@ function Dashboard() {
   const low = d.medicines.filter((m) => m.qty <= m.min).length;
   return (
     <div className="stack shop-dashboard">
-      <div className="shop-kicker">
-        <span>
-          <Sun size={16} /> YOUR EVERYDAY SHOP COMPANION
+      <div className="welcome-strip">
+        <span className="icon-tile">
+          <Sun />
         </span>
-        <span>
-          {new Date().toLocaleDateString("en-IN", {
-            weekday: "long",
-            day: "numeric",
-            month: "short",
-          })}
-        </span>
-      </div>
-      <section className="shop-hero">
         <div>
-          <div className="eyebrow">MY STORE / {shop.city}</div>
-          <h1>
-            A good day starts
-            <br />
-            with a ready shop.
-          </h1>
-          <p>{shop.name}</p>
-          <div className="shop-owner">
-            <img
-              src="/images/doctor-avatar.webp"
-              alt="Illustrative pharmacist portrait"
-            />
-            <span>
-              Welcome back, {shop.owner}
-              <small>Let's take care of your neighbourhood.</small>
-            </span>
-          </div>
-          <Link className="btn" to="bill/new">
-            <Plus size={18} /> Naya bill banayein <ArrowRight size={18} />
-          </Link>
+          <b>Namaste, {shop.owner.split(" ")[0]}</b>
+          <small>{shop.name} · {shop.city}</small>
         </div>
-        <div className="shop-hero-image">
-          <img
-            src="/images/pharmacy.webp"
-            alt="Illustrative pharmacy shelves"
-          />
-          <span>
-            <ShieldCheck size={18} /> A little organised. A lot more ready.
-          </span>
-        </div>
-      </section>
+      </div>
+
       <button
         className={`shop-open ${shop.open ? "" : "is-closed"}`}
         aria-pressed={shop.open}
@@ -173,12 +136,13 @@ function Dashboard() {
       >
         <span>
           <b>{shop.open ? "Dukan khuli hai" : "Dukan band hai"}</b>
-          <small>Customers see your current availability. Tap to change.</small>
+          <small>Tap to change what customers see.</small>
         </span>
         <span className="shop-toggle">
           {shop.open ? "OPEN" : "CLOSED"} <i />
         </span>
       </button>
+
       <div className="shop-stats">
         <div>
           <span>Today's sales</span>
@@ -189,54 +153,80 @@ function Dashboard() {
           <span>Bills made</span>
           <strong>{bills.length.toString().padStart(2, "0")}</strong>
           <small>
-            View your bill book <ArrowRight size={13} />
+            View bill book <ArrowRight size={13} />
           </small>
         </Link>
         <Link to="requests">
           <span>Open requests</span>
           <strong>{requests.length.toString().padStart(2, "0")}</strong>
           <small>
-            A reply makes a difference <ArrowRight size={13} />
+            Reply to customers <ArrowRight size={13} />
           </small>
         </Link>
       </div>
+
       <div className="section-heading">
-        <div>
-          <div className="eyebrow">A LITTLE ATTENTION</div>
-          <h2>Keep your counter ready</h2>
-        </div>
-        <Link to="stock">
-          All stock <ArrowRight size={15} />
-        </Link>
+        <h2>What do you want to do?</h2>
       </div>
-      <div className="grid-3 shop-alerts">
-        <QuickLink
-          to="stock?filter=low"
+      <div className="action-grid">
+        <ActionTile
+          to="bill/new"
+          icon={<Receipt />}
+          title="New bill"
+          hint="3 easy steps"
+          primary
+        />
+        <ActionTile
+          to="requests"
+          icon={<Inbox />}
+          title="Dawa requests"
+          hint={`${requests.length} waiting`}
+        />
+        <ActionTile
+          to="stock"
           icon={<Package />}
-          title={`${low} low-stock batches`}
-          description="Check quantities and replenish"
+          title="Stock"
+          hint={`${low} low stock`}
         />
-        <QuickLink
+        <ActionTile
           to="expiry"
-          icon={<Clock />}
-          title={`${d.medicines.filter(soon).length} expiry alerts`}
-          description="Expired or due in the next 90 days"
+          icon={<AlertTriangle />}
+          title="Expiry"
+          hint={`${d.medicines.filter(soon).length} alerts`}
         />
-        <QuickLink
+        <ActionTile
+          to="bills"
+          icon={<FileText />}
+          title="Bill book"
+          hint="Receipts"
+        />
+        <ActionTile
           to="udhaar"
           icon={<Wallet />}
-          title={money(d.ledger.reduce((s, e) => s + e.amount, 0)) + " udhaar"}
-          description="View balances and record deposits"
+          title="Udhaar"
+          hint={money(d.ledger.reduce((s, e) => s + e.amount, 0))}
+        />
+        <ActionTile
+          to="reports"
+          icon={<FileBarChart />}
+          title="Reports"
+          hint="Sales & CSV"
+        />
+        <ActionTile
+          to="qr"
+          icon={<QrCode />}
+          title="Shop QR"
+          hint="Print & share"
         />
       </div>
-      <div className="grid-2 shop-bottom">
+
+      {requests.length > 0 && (
         <section className="card">
           <div className="section-heading">
-            <div>
-              <div className="eyebrow">WHILE YOU WERE AWAY</div>
-              <h2>Morning inbox</h2>
-            </div>
-            <Inbox size={22} />
+            <h2>Latest requests</h2>
+            <Link to="requests">
+              See all <ArrowRight size={15} />
+            </Link>
           </div>
           {requests.slice(0, 3).map((r) => (
             <Link key={r.id} to="requests" className="shop-inbox-row">
@@ -246,51 +236,14 @@ function Dashboard() {
                   {r.medicine} <span className="muted">x {r.qty}</span>
                 </b>
                 <small>
-                  {r.name}{" "}
-                  {r.night ? "/ Overnight request" : "/ Pickup request"}
+                  {r.name} {r.night ? "/ Overnight" : "/ Pickup"}
                 </small>
               </div>
-              <ArrowRight size={17} />
+              <ArrowRight size={19} />
             </Link>
           ))}
-          {!requests.length && (
-            <Empty title="All caught up">
-              New customer requests will appear here.
-            </Empty>
-          )}
-          <Link to="requests" className="shop-text-link">
-            Open request inbox <ArrowRight size={16} />
-          </Link>
         </section>
-        <section className="shop-tools card">
-          <div className="eyebrow">LESS ADMIN. MORE CARE.</div>
-          <h2>Your shop, in order.</h2>
-          <QuickLink
-            to="bills"
-            icon={<Receipt />}
-            title="Bill book"
-            description="Receipts and cancellations"
-          />
-          <QuickLink
-            to="reports"
-            icon={<TrendingUp />}
-            title="Shop reports"
-            description="Sales, collections and CSV export"
-          />
-          <QuickLink
-            to="qr"
-            icon={<QrCode />}
-            title="Shop QR"
-            description="Print a scan-to-open code"
-          />
-          <QuickLink
-            to="settings"
-            icon={<SettingsIcon />}
-            title="Shop settings"
-            description="Hours, profile and sample plan"
-          />
-        </section>
-      </div>
+      )}
     </div>
   );
 }
@@ -854,6 +807,30 @@ function NewBill() {
       {error && <Notice tone="error">{error}</Notice>}
       {step === 0 && (
         <>
+          {items.length ? (
+            <div className="bag-bar">
+              <span className="bag-icon" aria-hidden="true">
+                <Package />
+                <span className="bag-count">{items.length}</span>
+              </span>
+              <span className="bag-info">
+                <b>
+                  {items.length} dawai ·{" "}
+                  {money(
+                    items.reduce((sum, item) => sum + item.med.price * item.qty, 0),
+                  )}
+                </b>
+                <small>Your bag — review then pay</small>
+              </span>
+              <button className="btn" onClick={next}>
+                Aage badhein <ArrowRight size={18} />
+              </button>
+            </div>
+          ) : (
+            <div className="bag-empty">
+              Bag khali hai — neeche se dawai add karein.
+            </div>
+          )}
           <div className="shop-toolbar">
             <SearchBox value={search} onChange={setSearch} />
             <button className="btn secondary" onClick={() => setVoice(true)}>
@@ -883,7 +860,20 @@ function NewBill() {
                   {expired(m) ? (
                     <Badge tone="red">Expired / blocked</Badge>
                   ) : (
-                    <Field label="Quantity">
+                    <div className="qty-stepper">
+                      <button
+                        type="button"
+                        aria-label={`Remove one ${m.name}`}
+                        onClick={() => {
+                          setCart({
+                            ...cart,
+                            [m.id]: Math.max(0, (cart[m.id] || 0) - 1),
+                          });
+                          setRxChecked(false);
+                        }}
+                      >
+                        −
+                      </button>
                       <input
                         aria-label={`Quantity for ${m.name} batch ${m.batch}`}
                         type="number"
@@ -896,7 +886,20 @@ function NewBill() {
                           setRxChecked(false);
                         }}
                       />
-                    </Field>
+                      <button
+                        type="button"
+                        aria-label={`Add one ${m.name}`}
+                        onClick={() => {
+                          setCart({
+                            ...cart,
+                            [m.id]: Math.min(m.qty, (cart[m.id] || 0) + 1),
+                          });
+                          setRxChecked(false);
+                        }}
+                      >
+                        +
+                      </button>
+                    </div>
                   )}
                 </div>
               ))}

@@ -1,441 +1,140 @@
-<p align="center">
-  <img src="assets/banner.svg" alt="Medstore App banner" width="100%" />
-</p>
+# Dawai Dukan Helper
 
-<h1 align="center">Medstore App</h1>
+**Ek demo account · teen apps** — customer, shop owner aur super admin.
+Sab kuch browser me chalta hai. Koi backend, payment, WhatsApp ya medical advice nahi.
 
-<p align="center">
-  <b>Dawai dukan ka digital saathi</b>: stock, billing, udhaar, expiry tracking, aur QR se
-  customer ki dawa maang, sab ek jagah.
-</p>
-
-<p align="center">
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white" />
-  <img alt="React" src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black" />
-  <img alt="Vite" src="https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white" />
-  <img alt="Firebase" src="https://img.shields.io/badge/Firebase-Firestore%20%7C%20Auth-FFCA28?logo=firebase&logoColor=black" />
-  <img alt="Cloudflare" src="https://img.shields.io/badge/Cloudflare-Pages%20%7C%20Workers-F38020?logo=cloudflare&logoColor=white" />
-  <img alt="Status" src="https://img.shields.io/badge/status-pilot-0F766E" />
-  <img alt="License" src="https://img.shields.io/badge/license-proprietary-lightgrey" />
-</p>
+> Ye ek **frontend demo prototype** hai jise PRD/TRD flows samajhne aur review karne ke liye banaya gaya hai. Asli dukan ya asli customer data se koi connection nahi hai.
 
 ---
 
-## Table of contents
+## Kaise chalayein
 
-1. [Overview](#overview)
-2. [Key features](#key-features)
-3. [Architecture](#architecture)
-4. [Repository structure](#repository-structure)
-5. [How it works](#how-it-works)
-6. [Tech stack](#tech-stack)
-7. [Getting started](#getting-started)
-8. [Environment variables](#environment-variables)
-9. [Scripts](#scripts)
-10. [Testing](#testing)
-11. [Deployment](#deployment)
-12. [Data model (summary)](#data-model-summary)
-13. [Security](#security)
-14. [Compliance](#compliance)
-15. [Documentation](#documentation)
-16. [Roadmap](#roadmap)
-17. [Contributing](#contributing)
-18. [License](#license)
-
----
-
-## Overview
-
-Medstore App chhoti aur madhyam medical stores (chemists) ke roz ke kaam ko aasan banata hai, aur customers ko ye batata hai ki dukan kab khuli hai aur dawa milegi ya nahi.
-
-| For | Problem | Solution |
-|---|---|---|
-| **Dukandaar** | Phone calls, register, galat hisaab, expiry ka nuksaan | Billing, stock, expiry alerts, udhaar, reports |
-| **Customer** | Raat me dukan band, pata nahi dawa hai ya nahi | QR se dukan ka status, dawa maang, jawab notification |
-| **Admin (platform owner)** | Sabhi dukaanon ka subscription aur support | Admin panel, payments, tickets, city ON/OFF |
-
-**Pilot par kharcha lagbhag zero hai:** Firebase Spark, Cloudflare Pages/Workers, GitHub, Google Sheets, Apps Script.
-
----
-
-## Key features
-
-<details open>
-<summary><b>Dukandaar app (shop)</b></summary>
-
-- Registration, time aur holiday setup (F01, F02, F04)
-- Login: mobile + password, naya phone malik ki manzoori se (L01, L02)
-- Khuli/band status, 15 minute ka alert, customer ka "ruko" request (F10 to F14)
-- Dawa master, batch-wise stock, stock in/out/adjust, low stock (F15 to F25)
-- Expiry alerts, FEFO, expired list, claim report, dead stock (F26 to F31)
-- Billing: 3 steps, voice input, GST auto, discount, cancel with reason, print, PDF share (F32 to F42)
-- Udhaar: account, limit, payment, reminders (F43 to F48)
-- Morning request list, reply with voice note (F57 to F59)
-- Reports: daily sales, cash closing, P&L, top medicines, GST/HSN, export (F68 to F75)
-- Backup, offline mode, roles (F79 to F83)
-
-</details>
-
-<details>
-<summary><b>Customer page (QR)</b></summary>
-
-- Dukan ka profile: photo, owner ka naam, address, map, timings, status (F62)
-- Dawa maang with search, voice, WhatsApp consent (F56)
-- Nearby open shops (F61, F78)
-- Chat support with emergency guard (108/112)
-- Legal pages: Privacy, Terms, Refund, Grievance, Cookies
-
-</details>
-
-<details>
-<summary><b>Admin panel (platform)</b></summary>
-
-- Shops list, edit, access log with reason (F84)
-- Subscription, payments (manual UPI ID confirmation) (F85)
-- City online/offline control
-- Support tickets with 24h / 72h SLA
-- Rights requests (access, correction, erasure), audit logs
-
-</details>
-
----
-
-## Architecture
-
-```mermaid
-flowchart LR
-  subgraph Clients
-    C[Customer PWA<br/>QR page, no login]
-    S[Shop PWA<br/>dukandaar app]
-    A[Admin panel<br/>platform owner]
-  end
-
-  subgraph Firebase
-    AUTH[Auth<br/>email/password]
-    FS[(Firestore<br/>main data + Rules)]
-  end
-
-  subgraph Cloudflare
-    W[Worker API<br/>WhatsApp, cron, SLA, rights]
-    P[Pages<br/>static hosting]
-  end
-
-  SHEET[(Google Sheet<br/>reports, master list)]
-  WA[WhatsApp Cloud API]
-
-  C --> FS
-  S --> AUTH
-  S --> FS
-  A --> FS
-  S --> W
-  A --> W
-  W --> FS
-  W --> WA
-  W --> SHEET
-  P -. serves .-> C
-  P -. serves .-> S
-  P -. serves .-> A
+```bash
+npm install
+npm run dev
 ```
 
-**Main idea:** Clients Firebase se seedhe baat karte hain (Rules se surakshit). Jo kaam chabi maangta hai (WhatsApp, Sheets, cron), wo Cloudflare Worker karta hai.
+Phir browser me kholiye:
+
+| App | URL |
+|---|---|
+| **Gateway** (teeno apps chunein) | `http://localhost:4000/` |
+| Customer app | `http://localhost:4000/customer` |
+| Shop owner app | `http://localhost:4000/shop` |
+| Super admin app | `http://localhost:4000/admin` |
+
+Other commands:
+
+```bash
+npm run typecheck   # TypeScript check
+npm run build       # production build
+```
 
 ---
 
-## Repository structure
+## Demo login
+
+Teeno apps ek hi local demo data (localStorage) use karte hain.
+
+| App | Username | Password |
+|---|---|---|
+| Customer | `customer@demo.local` | `Demo1234` |
+| Shop owner | `9876501234` | `Demo1234` |
+| Super admin | `admin@demo.local` | `Demo1234` |
+
+- Login screen par **“Fill demo details”** button hai.
+- Customer app bina login bhi khulti hai (public shop portfolio).
+- **Reset sample data** menu ke andar hai.
+
+---
+
+## Design principles (naya UI)
+
+- **Bade icons, bade buttons** — ek haath se phone chalane ke liye.
+- **⋮ Menu** — har app ke saare functions ek icon-grid menu me; har function ka apna page.
+- **3 step max** — dawa request aur billing dono 3 steps me.
+- **Bag / cart** — billing me dawaiyan chunte jaayein, upar bag me count aur total dikhe, phir ek baar confirm.
+- **Simple Hinglish** — 10 saal ka bachcha bhi samajh sake.
+- **Teen alag apps, ek account** — gateway page se koi bhi app kholein; data aur demo account same rehta hai.
+
+---
+
+## Kya-kya kaam karta hai
+
+### Customer (`/customer`)
+
+- Shop portfolio (photo, open/closed, owner, address + map, rating)
+- Medicine search (catalogue + salt)
+- **3-step request**: medicine → details/age consent → review & send
+- My requests: shop reply, pickup status
+- Reviews (report → support ticket)
+- Opening timings, overnight request
+- Help (rule-based FAQ + emergency 108/112 guard)
+- Profile, privacy & data-rights request, local data export
+
+### Shop owner (`/shop`)
+
+- Dashboard: one-tap open/closed, today's sales, requests, low stock
+- **3-step billing**: medicines (bag + steppers) → payment → review/receipt
+  - Cash / UPI / Udhaar / Mixed, GST-inclusive, credit limit
+  - Rx confirmation, cancel with reason (stock + ledger reversal)
+- Request inbox: Hai / Nahi / Kal / Ready / Picked + customer note
+- Stock & expiry: add batch, adjust with reason, expiry alerts
+- Bill book, udhaar accounts + deposits, reports + CSV
+- Shop QR (download / print), settings
+
+### Super admin (`/admin`)
+
+- Dashboard counters + 7-day sample activity
+- Shop directory; private details need an access reason (audit logged)
+- Support desk: filters, overdue 24h/72h, reply, emergency guard
+- City on/off control (confirm + audit)
+- Policy drafts, data-rights requests, read-only audit trail
+- Reports + CSV export
+
+---
+
+## Deliberately out of scope
+
+- Real backend, database, authentication or OTP
+- Card payments, payment gateway, delivery, barcode scanning
+- WhatsApp/SMS notifications, push notifications
+- AI chatbot (help is rule-based only)
+- Medical advice or medicine recommendations
+- Real subscription money collection (manual UPI is simulated)
+
+---
+
+## Project structure
 
 ```text
-medstore-app/
-├─ apps/
-│  ├─ customer/            Customer QR page (no login)
-│  ├─ shop/                Dukandaar PWA (billing, stock, udhaar, reports)
-│  └─ admin/               Super admin panel
-├─ packages/
-│  ├─ shared/              Zod schemas, bill maths, FEFO, status logic, i18n text, theme
-│  └─ legal/               Policies (versioned), cookie text, grievance block
-├─ workers/
-│  └─ api/                 Cloudflare Worker (WhatsApp, cron, support SLA, rights, payments)
-├─ firebase/
-│  ├─ firestore.rules      Security rules
-│  ├─ firestore.indexes.json
-│  └─ emulator-tests/      Rules tests (Firebase Emulator)
-├─ guide/                  Step-by-step user guides (markdown -> PDF)
-├─ design/                 Stitch screenshots and screen-map.md
-├─ docs/                   PRD, TRD (PDF), and project landing page (index.html)
-├─ scripts/
-│  └─ apps-script/         Google Sheets Apps Script (Code.gs)
-├─ SCR/                    Build workflow gates (G0 to G10)
-├─ assets/                 Images, banner
-├─ .github/workflows/
-│  └─ deploy.yml           CI: test, build, deploy
-├─ .env.example            Variable names only (no secrets)
-├─ pnpm-workspace.yaml
-├─ package.json
-└─ README.md
+src/
+  App.tsx                 gateway, shell, kebab menu, login, help, privacy, profile
+  styles.css              global design system + big-and-simple layer
+apps/
+  customer/               customer routes + styles
+  shop/                   shop owner routes + styles
+  admin/                  super admin routes + styles
+packages/shared/
+  store.ts                demo data, localStorage store, helpers
+  ui.tsx                  shared UI (tiles, steps, modal, notices)
+scripts/
+  review.mjs              route sweep (overflow, images, errors)
+  flows.mjs               end-to-end demo flows
 ```
 
-| Folder | Kaam | Kisko chahiye |
-|---|---|---|
-| `apps/shop` | Dukandaar ka poora kaam | Malik, staff |
-| `apps/customer` | QR se khulne wala page | Customer |
-| `apps/admin` | Platform control | Super admin (aap) |
-| `packages/shared` | Sab apps ka common logic | Developers |
-| `packages/legal` | Privacy, Terms, Refund text | Compliance |
-| `workers/api` | Server-side kaam (Cloudflare) | Developers |
-| `firebase/` | Database rules aur tests | Developers |
-| `scripts/apps-script` | Google Sheets sync | Developers |
-| `guide/` | User guide source | Support team |
+Demo data sirf is browser me save hota hai (`localStorage`). Doosre browser/device par apna alag demo hoga.
 
 ---
 
-## How it works
+## Verification
 
-**1. Customer ne QR scan kiya**
-- Customer page dukan ka data `publicShops` se padhta hai (bina login).
-- Status "khuli" ya "band" dikhta hai, aur nearby dukanein.
-
-**2. Customer ne dawa maangi**
-- Request `shops/{shopId}/requests` me jaati hai, status `new`.
-- Rules check karte hain ki phone sahi format me ho aur status sirf `new` ho.
-
-**3. Dukandaar ne subah jawab diya**
-- Malik/staff "hai / nahi hai / kal aayegi" dabata hai.
-- Customer ko notification (web push, ya WhatsApp agar consent ho).
-
-**4. Bill banaya**
-- Dawa search, quantity, GST aur discount apne-aap.
-- FEFO ke hisaab se batch kategori (sabse paas ki expiry pehle).
-- Bill `active` save hota hai, stock kam hota hai, Sheet me line jaati hai.
-
-**5. Udhaar**
-- Udhaar hone par WhatsApp message (sirf consent wale customer ko).
-- Din 3 par reminder, din 7 par dukandaar ke liye "call" task.
-
-**6. Support**
-- Chat icon se FAQ bot. Jawab na mile to ticket. 24 ghante me jawab, adhiktam 72 ghante.
-- Emergency shabd (saans, behosh, khoon) mile to turant 108/112.
+- `npm run typecheck` — clean
+- Route sweep: all customer/shop/admin routes at 1440px and 390px — no horizontal overflow, no broken images, no console errors
+- 21 automated demo flows — login, request, reply, billing, bag, stock, QR, CSV, admin access, city toggle, rights, profile
 
 ---
 
-## Tech stack
+## Note
 
-| Layer | Tool | Notes |
-|---|---|---|
-| Language | TypeScript | Sab jagah |
-| UI | React 18 + Vite | PWA with `vite-plugin-pwa` |
-| Styling | Tailwind CSS | Rounded, premium UI |
-| Icons | Phosphor Icons | Free |
-| Fonts | Plus Jakarta Sans, Hind | Google Fonts |
-| Forms and validation | React Hook Form, Zod | |
-| Offline storage | Dexie (IndexedDB) | Offline bills and stock |
-| Auth and DB | Firebase Auth, Firestore | Spark plan |
-| Server logic | Cloudflare Workers | Free tier |
-| Hosting | Cloudflare Pages | Auto deploy from `main` |
-| Reports | Google Sheets + Apps Script | Free |
-| Tests | Vitest, Firebase Emulator | |
-| CI/CD | GitHub Actions | `deploy.yml` |
-| Package manager | pnpm (workspaces) | |
-
----
-
-## Getting started
-
-### Prerequisites
-
-- Node.js **20** ya usse upar
-- pnpm **9**: `npm i -g pnpm@9`
-- Git
-- Firebase project (TRD ke section 14 ke hisaab se)
-- Cloudflare account (Wrangler ke liye)
-
-### Install
-
-```bash
-git clone https://github.com/<your-org>/medstore-app.git
-cd medstore-app
-cp .env.example apps/shop/.env.local
-cp .env.example apps/customer/.env.local
-cp .env.example apps/admin/.env.local
-pnpm install
-```
-
-### Run locally
-
-```bash
-pnpm --filter "./apps/shop" dev       # Dukandaar app: http://localhost:5173
-pnpm --filter "./apps/customer" dev   # Customer page: http://localhost:5174
-pnpm --filter "./apps/admin" dev      # Admin panel:   http://localhost:5175
-```
-
-### Firebase emulator (local rules testing)
-
-```bash
-pnpm firebase:emulators   # Firestore aur Auth local par
-pnpm test:rules           # Rules tests emulator ke against
-```
-
-### Worker local run
-
-```bash
-cd workers/api
-pnpm wrangler dev
-```
-
----
-
-## Environment variables
-
-Sirf naam yahan hain. Asli values `.env.local` me rakhein, jo Git me commit **nahi** hoti.
-
-| Variable | Kahan | Kaam |
-|---|---|---|
-| `VITE_FIREBASE_API_KEY` | Frontend | Firebase web config |
-| `VITE_FIREBASE_AUTH_DOMAIN` | Frontend | Firebase web config |
-| `VITE_FIREBASE_PROJECT_ID` | Frontend | Firebase web config |
-| `VITE_FIREBASE_MESSAGING_SENDER_ID` | Frontend | Push notifications |
-| `VITE_FIREBASE_APP_ID` | Frontend | Firebase web config |
-| `VITE_RECAPTCHA_SITE_KEY` | Frontend | App Check (reCAPTCHA v3) |
-| `VITE_FCM_VAPID_KEY` | Frontend | Web push |
-| `VITE_WORKER_URL` | Frontend | Cloudflare Worker ka URL |
-
-**Worker secrets** (GitHub par nahi, `wrangler secret put` se): `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `SHEETS_SECRET`, `FIREBASE_SA_JSON`, `ADMIN_UID`.
-
----
-
-## Scripts
-
-| Command | Kaam |
-|---|---|
-| `pnpm install` | Dependencies install |
-| `pnpm -r run build` | Sab packages build |
-| `pnpm -r run test` | Unit tests |
-| `pnpm -r run typecheck` | TypeScript check |
-| `pnpm test:rules` | Firestore rules (emulator) |
-| `pnpm guide:pdf` | Guide PDF banana |
-
----
-
-## Testing
-
-| Type | Tool | Kya check hota hai |
-|---|---|---|
-| Unit | Vitest | Bill maths, FEFO, status, phone, emergency filter |
-| Rules | Firebase Emulator | Kaun kya padh/likh sakta hai |
-| E2E (baad me) | Playwright | Login, bill, QR request, chatbot |
-| Manual | Pilot | Asli dukandaar ke saath |
-| Compliance | Checklist | Privacy, consent, cookies, grievance, age, security |
-
-Release se pehle compliance checklist (TRD section 13.2) poora hona zaroori hai.
-
----
-
-## Deployment
-
-Deploy GitHub Actions (`.github/workflows/deploy.yml`) se hota hai.
-
-| Job | Kab chalta hai | Kya karta hai |
-|---|---|---|
-| `test` | Har push aur PR | Typecheck aur unit tests |
-| `deploy-web` | `main` par | shop, customer, admin build, Cloudflare Pages par deploy |
-| `deploy-worker` | `main` par | `workers/api` Cloudflare par deploy |
-| `deploy-firestore-rules` | Manual (`deploy_rules` = true) | Firestore rules aur indexes deploy |
-
-**Cloudflare Pages projects (pehle se banayein):** `medstore-shop`, `medstore-customer`, `medstore-admin`.
-
-**GitHub Secrets:** `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, saare `VITE_*`, aur rules ke liye `FIREBASE_PROJECT_ID`, `FIREBASE_SA_JSON`.
-
----
-
-## Data model (summary)
-
-Har dukan ka data `shops/{shopId}` ke neeche rehta hai. Pura schema TRD me hai.
-
-| Collection | Kaam | Delete? |
-|---|---|---|
-| `publicShops` | Customer page ka data (non-sensitive) | Update only |
-| `shops/{id}/medicines`, `batches`, `stockMoves` | Dawa aur stock | Nahi (stockMoves) |
-| `shops/{id}/bills` | Bill | Nahi (sirf status cancel) |
-| `shops/{id}/customers`, `ledger` | Udhaar | Nahi (ledger) |
-| `shops/{id}/requests` | Customer ki maang | Nahi |
-| `shops/{id}/consentLog`, `auditLog` | Sahmati aur badlav ka record | Nahi |
-| `supportTickets`, `chatSessions` | Support | Retention ke baad |
-| `rightsRequests`, `grievances` | Data rights aur shikayat | Nahi |
-| `admins`, `payments`, `adminAccessLog` | Platform | Nahi |
-
----
-
-## Security
-
-- **Rules first:** Firestore Rules se har dukan sirf apna data dekh sake.
-- **No secrets in Git:** `.env`, service account JSON, `*.key` `.gitignore` me hain.
-- **Hash passwords:** Firebase Auth handle karta hai.
-- **Device approval:** naya phone malik ki manzoori ke bina login nahi.
-- **Audit log:** har sensitive badlav aur admin ki pahunch record hoti hai.
-- **App Check:** bots aur spam se bachav (reCAPTCHA v3).
-- **Koi "100% safe" ka vaada nahi.** Security ek lagatar kaam hai.
-
-**Agar koi secret galti se commit ho jaye:** turant key rotate karein, phir history se hatayein.
-
----
-
-## Compliance
-
-Ye project **Digital Personal Data Protection Act, 2023** aur **DPDP Rules, 2025** ke hisaab se bana hai.
-
-| Requirement | Kaise poora hota hai |
-|---|---|
-| Privacy Policy | `packages/legal`, footer aur signup par |
-| Consent (pre-tick nahi) | Sab checkboxes default unchecked, `consentLog` me record |
-| Grievance Officer | Footer me naam, email, phone |
-| Cookie banner | Accept, Reject, Choose |
-| Terms & Conditions | Signup par accept, version ke saath |
-| Online store niyam | Refund policy, GST, price saaf |
-| Bachhe (under 18) | Age check, guardian consent, WhatsApp block |
-| Data security | HTTPS, rules, audit log, backup |
-
-> Policies ke drafts legal advice nahi hain. Launch se pehle lawyer ya CA se review karwayein.
-
-**Timeline:** pura compliance **13 May 2027** tak (kuch sources 14 May batate hain, lawyer se confirm karein).
-
----
-
-## Documentation
-
-| Document | Path |
-|---|---|
-| Product Requirements (PRD) | [`docs/PRD_medstore_app_v2.pdf`](docs/PRD_medstore_app_v2.pdf) |
-| Technical Requirements (TRD) | [`docs/TRD_medstore_app_v2.pdf`](docs/TRD_medstore_app_v2.pdf) |
-| Build workflow (gates) | [`SCR/workflow_medstore.md`](SCR/workflow_medstore.md) |
-| Screen map | [`design/screen-map.md`](design/screen-map.md) |
-| Shop user guide | [`guide/shop.md`](guide/shop.md) |
-| Customer user guide | [`guide/customer.md`](guide/customer.md) |
-| Project landing page | [`docs/index.html`](docs/index.html) |
-
----
-
-## Roadmap
-
-- **Phase 1 (pilot, 4 hafte):** Shop app, customer QR page, billing, stock, expiry, udhaar, support basics, legal pages.
-- **Phase 2:** Reports, reminders (WhatsApp), refill, pre-order, admin tickets, offline polish.
-- **Phase 3:** Batch stock (pending approval), auto-pay, R2 photos, Sheets API, wider city rollout.
-
----
-
-## Contributing
-
-1. Branch naming: `feature/<short-name>`, `fix/<short-name>`, `docs/<short-name>`.
-2. Commit messages: `feat:`, `fix:`, `docs:`, `chore:` ke saath.
-3. PR se pehle `pnpm -r run test` aur `pnpm -r run typecheck` pass hone chahiye.
-4. Rules badalne par `pnpm test:rules` zaroor chalayein.
-5. Legal text badalne par `packages/legal` me version badhayein.
-
----
-
-## License
-
-Proprietary. Sabhi rights reserved. [Owner name] | [Year]
-
----
-
-<p align="center">
-  <sub>Built for small pharmacies in India. Made with care, kept free-first.</sub>
-</p>
+Policies aur consent text **draft** hain, legal review ke bina final nahi. Emergency me **108 ya 112** par call karein — app emergency care nahi hai.

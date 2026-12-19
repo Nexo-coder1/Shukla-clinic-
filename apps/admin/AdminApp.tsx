@@ -8,6 +8,7 @@ import {
   Download,
   FileText,
   Headphones,
+  LayoutDashboard,
   MapPin,
   ScrollText,
   ShieldCheck,
@@ -28,7 +29,7 @@ import {
   Modal,
   Notice,
   PageTitle,
-  QuickLink,
+  ActionTile,
   SearchBox,
 } from "../../packages/shared/ui";
 import "./admin.css";
@@ -100,23 +101,15 @@ function Dashboard() {
   const open = data.tickets.filter((ticket) => ticket.status !== "closed");
   return (
     <div className="stack">
-      <section className="admin-hero">
+      <div className="welcome-strip">
+        <span className="icon-tile">
+          <LayoutDashboard />
+        </span>
         <div>
-          <div className="eyebrow">DAWAI DUKAN HELPER / SUPER ADMIN</div>
-          <h1>
-            A clearer view.
-            <br />A better-connected community.
-          </h1>
-          <p>
-            Keep shops moving, support people, and make every action
-            accountable.
-          </p>
-          <Link className="btn" to="tickets">
-            Open support desk <ArrowUpRight size={18} />
-          </Link>
+          <b>Super admin</b>
+          <small>Shops, support aur cities — sab ek jagah</small>
         </div>
-        <ShieldCheck className="admin-hero-icon" aria-hidden="true" />
-      </section>
+      </div>
       <div className="section-heading">
         <h2>Workspace overview</h2>
         <Badge>Browser demo</Badge>
@@ -175,56 +168,16 @@ function Dashboard() {
         <Activity data={data} />
       </div>
       <div className="section-heading">
-        <h2>Your admin tools</h2>
-        <span className="muted">One workspace. Clear responsibilities.</span>
+        <h2>What do you want to do?</h2>
       </div>
-      <div className="grid-2">
-        {[
-          {
-            to: "shops",
-            icon: <Building2 />,
-            title: "Shop directory",
-            description: "Access controls and demo subscriptions",
-          },
-          {
-            to: "tickets",
-            icon: <Headphones />,
-            title: "Support desk",
-            description: "Shared conversations and overdue requests",
-          },
-          {
-            to: "reports",
-            icon: <ChartColumn />,
-            title: "Reports",
-            description: "Current sample totals and CSV exports",
-          },
-          {
-            to: "cities",
-            icon: <MapPin />,
-            title: "City availability",
-            description: "Manage the demo service footprint",
-          },
-          {
-            to: "policies",
-            icon: <FileText />,
-            title: "Policy drafts",
-            description: "Versioned text awaiting legal review",
-          },
-          {
-            to: "rights",
-            icon: <ShieldCheck />,
-            title: "Data rights",
-            description: "Track local requests transparently",
-          },
-          {
-            to: "logs",
-            icon: <ScrollText />,
-            title: "Audit trail",
-            description: "Read-only history of workspace actions",
-          },
-        ].map((item) => (
-          <QuickLink key={item.to} {...item} />
-        ))}
+      <div className="action-grid">
+        <ActionTile to="tickets" icon={<Headphones />} title="Support" hint="Reply to tickets" primary />
+        <ActionTile to="shops" icon={<Building2 />} title="Shops" hint="Directory" />
+        <ActionTile to="cities" icon={<MapPin />} title="Cities" hint="Availability" />
+        <ActionTile to="reports" icon={<ChartColumn />} title="Reports" hint="Exports" />
+        <ActionTile to="policies" icon={<FileText />} title="Policies" hint="Drafts" />
+        <ActionTile to="rights" icon={<ShieldCheck />} title="Data rights" hint="Requests" />
+        <ActionTile to="logs" icon={<ScrollText />} title="Audit trail" hint="Activity" />
       </div>
       <Notice>
         Sample records in this browser only. No live service, real payment
@@ -421,6 +374,7 @@ function ShopDetail() {
         {!unlocked ? (
           <form
             className="stack"
+            noValidate
             onSubmit={(e) => {
               e.preventDefault();
               if (!reason.trim()) {
