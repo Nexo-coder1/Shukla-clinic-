@@ -17,14 +17,12 @@ import {
   MapPin,
   MessageCircle,
   Mic,
-  PackageCheck,
   Phone,
   Pill,
   Search,
   ShieldCheck,
   Star,
   Store,
-  Sun,
   Truck,
 } from "lucide-react";
 import {
@@ -166,101 +164,95 @@ function Portfolio() {
           <Link to="/customer/help">Get help</Link>.
         </Notice>
       )}
-      <section className="customer-hero">
-        <div className="customer-hero-copy">
-          <div className="row">
+      <section className="pharmacy-card">
+        <figure className="pharmacy-cover">
+          <img
+            src="/images/pharmacy.webp"
+            alt="Representative pharmacy interior with medicine shelves"
+            loading="eager"
+          />
+          <div className="pharmacy-cover-top">
             <Badge tone={shop.open ? "green" : "amber"}>
               <span className={`customer-dot ${shop.open ? "" : "closed"}`} />
-              {shop.open ? "Open now · Abhi khuli hai" : "Currently closed"}
+              {shop.open ? "Open now" : "Closed now"}
             </Badge>
-            <span className="muted customer-small">{shop.city}</span>
+            <Link
+              className="pharmacy-rating"
+              to={shopUrl("reviews", shop.id)}
+              aria-label="Read and write shop reviews"
+            >
+              <Star size={15} fill="currentColor" />
+              {rating ?? "New"} <span>· {data.reviews.length}</span>
+            </Link>
           </div>
-          <h1>{shop.name}</h1>
-          <p className="customer-hero-intro">
-            A familiar face.
-            <br />
-            <span>A little more peace of mind.</span>
+          <figcaption>Representative photo</figcaption>
+        </figure>
+        <div className="pharmacy-body">
+          <div className="pharmacy-title">
+            <div>
+              <p className="eyebrow">YOUR NEIGHBOURHOOD PHARMACY</p>
+              <h1>{shop.name}</h1>
+            </div>
+            <img
+              className="pharmacy-owner"
+              src="/images/doctor-avatar.webp"
+              alt="Representative shop owner portrait"
+            />
+          </div>
+          <p className="pharmacy-owner-line">
+            <strong>{shop.owner}</strong> · Shop owner
           </p>
-          <p className="customer-address">
-            <MapPin size={19} />
+          <p className="pharmacy-address">
+            <MapPin size={18} />
             <span>
               {shop.address}{" "}
               <a
-                className="map-action"
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.address)}`}
                 target="_blank"
                 rel="noreferrer"
               >
-                View area map ↗
+                Map ↗
               </a>
             </span>
           </p>
-          <div className="customer-owner">
-            <img
-              src="/images/doctor-avatar.webp"
-              alt="Representative pharmacy owner portrait"
-            />
+          <div className="pharmacy-status">
             <div>
-              <strong>{shop.owner}</strong>
-              <span>Shop owner · Representative photo</span>
+              <Clock3 size={20} />
+              <span>
+                <strong>{shop.open ? "Open now" : "Closed now"}</strong>
+                <small>
+                  {shop.open ? shop.hours : `Next opening: ${shop.nextOpen}`}
+                </small>
+              </span>
             </div>
-          </div>
-          <div className="customer-hero-links">
-            <Link to={shopUrl("reviews", shop.id)}>
-              <Star size={17} fill="currentColor" />
-              {rating
-                ? `${rating} · ${data.reviews.length} reviews`
-                : "Be the first to review"}
-              <ArrowRight size={15} />
-            </Link>
-            <span className="muted customer-small">Demo community rating</span>
-          </div>
-          <p className="muted customer-small" style={{ marginTop: 14 }}>
-            Status updated {dateLabel(shop.updatedAt)} · Manual demo status
-          </p>
-        </div>
-        <figure className="customer-shop-photo">
-          <img
-            src="/images/pharmacy.webp"
-            alt="A bright pharmacy interior with organised medicine shelves"
-          />
-          <figcaption>Representative photo</figcaption>
-          <div className="customer-photo-note">
-            <span className="customer-note-icon">
-              <HeartHandshake size={25} />
+            <span className="pharmacy-updated">
+              Updated {dateLabel(shop.updatedAt)}
             </span>
-            <div>
-              <strong>Your local stop for everyday care</strong>
-              <span>Check availability. Visit with confidence.</span>
-            </div>
           </div>
-        </figure>
+        </div>
       </section>
-      <div className="customer-utility">
-        <div>
-          <Clock3 />
-          <span>
-            <strong>
-              {shop.open ? shop.hours : `Next opening: ${shop.nextOpen}`}
-            </strong>
-            <small>
-              {shop.open
-                ? "Usual shop hours"
-                : "You can still leave an overnight request"}
-            </small>
-          </span>
-        </div>
-        <div>
-          <PackageCheck />
-          <span>
-            <strong>Pickup at the shop</strong>
-            <small>No payment or delivery in this demo</small>
-          </span>
-        </div>
-        <Link to={shopUrl("timings", shop.id)}>
-          Plan your visit <ArrowRight size={17} />
+      <section className="pharmacy-actions" aria-label="Shop actions">
+        <Link to={shopUrl("request", shop.id)} className="pharmacy-action primary">
+          <span className="icon-tile"><Pill /></span>
+          <span><strong>Request medicine</strong><small>Dawa maangein</small></span>
+          <ArrowRight size={18} />
         </Link>
-      </div>
+        <Link to={shopUrl("requests", shop.id)} className="pharmacy-action">
+          <span className="icon-tile"><MessageCircle /></span>
+          <span><strong>My requests</strong><small>Status dekhein</small></span>
+          <ArrowRight size={18} />
+        </Link>
+        <Link to={shopUrl("timings", shop.id)} className="pharmacy-action">
+          <span className="icon-tile"><Clock3 /></span>
+          <span><strong>Timings</strong><small>{shop.open ? "Open now" : "Plan visit"}</small></span>
+          <ArrowRight size={18} />
+        </Link>
+        <Link to="/customer/help" className="pharmacy-action">
+          <span className="icon-tile"><HeartHandshake /></span>
+          <span><strong>Get help</strong><small>Chat & support</small></span>
+          <ArrowRight size={18} />
+        </Link>
+      </section>
       <section className="customer-search-banner">
         <div>
           <div className="eyebrow">LESS GUESSWORK. FEWER EXTRA TRIPS.</div>
@@ -284,26 +276,6 @@ function Portfolio() {
             Or send an availability request <ArrowRight size={16} />
           </Link>
         </form>
-      </section>
-      <section className="customer-actions">
-        <QuickLink
-          to={shopUrl("request", shop.id)}
-          icon={<Pill />}
-          title="Ask for a medicine"
-          description="A simple request. A reply from your shop."
-        />
-        <QuickLink
-          to={shopUrl("requests", shop.id)}
-          icon={<MessageCircle />}
-          title="Follow your request"
-          description="Find replies and pickup updates in one place."
-        />
-        <QuickLink
-          to={shopUrl("timings", shop.id)}
-          icon={<Sun />}
-          title="Make yourself at home"
-          description="Opening hours, address and visit details."
-        />
       </section>
       <section className="customer-care-note">
         <ShieldCheck size={27} />

@@ -733,3 +733,20 @@
     break-inside: avoid;
   }
 }
+
+/* Shop QR */
+.shop-qr-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:24px;align-items:start}
+.shop-qr-card{display:flex;flex-direction:column;gap:17px;align-items:center;text-align:center;padding:30px}
+.shop-qr-brand{display:flex;align-items:center;gap:12px;align-self:flex-start;text-align:left}
+.shop-qr-mark{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:13px;background:#0a7058;color:#fff;font-size:26px;font-weight:500;line-height:1}
+.shop-qr-brand strong{display:block;font-size:13px;color:#174936}
+.shop-qr-brand small{display:block;font-size:11px;color:#6d8272}
+.shop-qr-image{width:min(100%,300px);height:auto;border:1px solid #dfeae0;border-radius:18px;background:#fff;padding:10px}
+.shop-qr-placeholder{width:min(100%,300px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:1px dashed #c9dbcd;border-radius:18px;background:#f4f9f2;color:#7a8d7e;font-size:12px;padding:20px;text-align:center}
+.shop-qr-card p{max-width:400px;font-size:12px;line-height:1.7}
+.shop-qr-link{display:block;max-width:100%;overflow-wrap:anywhere;font-size:10.5px;color:#4d6f59;background:#f0f6ec;border:1px solid #dfead9;border-radius:9px;padding:9px 12px}
+.shop-qr-help{gap:19px}
+.shop-qr-tip{display:flex;gap:12px;align-items:flex-start}
+.shop-qr-tip span{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#e2f1e3;color:#1d6b4d;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px}
+.shop-qr-tip p{font-size:12.5px;line-height:1.65;color:#456354}
+@media(max-width:820px){.shop-qr-layout{grid-template-columns:1fr}}

@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
+import QRCode from "qrcode";
 import {
   Link,
   Route,
@@ -23,6 +24,7 @@ import {
   ShieldCheck,
   Sun,
   AlertTriangle,
+  QrCode,
 } from "lucide-react";
 import {
   useData,
@@ -274,6 +276,12 @@ function Dashboard() {
             icon={<TrendingUp />}
             title="Shop reports"
             description="Sales, collections and CSV export"
+          />
+          <QuickLink
+            to="qr"
+            icon={<QrCode />}
+            title="Shop QR"
+            description="Print a scan-to-open code"
           />
           <QuickLink
             to="settings"
@@ -549,7 +557,7 @@ function Stock({ expiryOnly = false }: { expiryOnly?: boolean }) {
       )}
       {adjust && (
         <Modal title={`Adjust ${adjust.name}`} onClose={() => setAdjust(null)}>
-          <form className="stack" onSubmit={adjustStock}>
+          <form className="stack" noValidate onSubmit={adjustStock}>
             <p>
               Batch {adjust.batch}. Current stock:{" "}
               {d.medicines.find((m) => m.id === adjust.id)?.qty}.
@@ -1634,6 +1642,73 @@ function Settings() {
   );
 }
 
+function ShopQr() {
+  const d = useData();
+  const shop = d.shops[0];
+  const [png, setPng] = useState("");
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
+  const link = `${window.location.origin}/customer/s/${shop.id}`;
+  useEffect(() => {
+    let alive = true;
+    setError("");
+    QRCode.toDataURL(link, {
+      width: 720,
+      margin: 2,
+      errorCorrectionLevel: "M",
+      color: { dark: "#0b3b2e", light: "#fffefb" },
+    })
+      .then((url) => { if (alive) setPng(url); })
+      .catch(() => { if (alive) setError("Could not generate the QR image. Copy the link instead."); });
+    return () => { alive = false; };
+  }, [link]);
+  function copy() {
+    navigator.clipboard?.writeText(link).then(() => setCopied(true)).catch(() => setCopied(false));
+  }
+  function download() {
+    if (!png) return;
+    const a = document.createElement("a");
+    a.href = png;
+    a.download = `dawai-dukan-${shop.id}-qr.png`;
+    a.click();
+  }
+  return (
+    <div className="stack">
+      <Heading
+        title="Shop QR"
+        description="Print this at your counter. Customers scan it to open your shop page — no app install or login."
+      />
+      <div className="shop-qr-layout">
+        <section className="card shop-qr-card">
+          <div className="shop-qr-brand">
+            <span className="shop-qr-mark">+</span>
+            <div><strong>Scan to open</strong><small>{shop.name}</small></div>
+          </div>
+          {png ? (
+            <img src={png} alt={`QR code that opens the public page for ${shop.name}`} className="shop-qr-image" />
+          ) : (
+            <div className="shop-qr-placeholder">{error || "Preparing your QR…"}</div>
+          )}
+          <p className="muted">Point a phone camera at the code. It opens your public shop page with stock search, timings and the request form.</p>
+          <code className="shop-qr-link">{link}</code>
+          <div className="row shop-wrap">
+            <button className="btn secondary" onClick={copy}>{copied ? "Link copied" : "Copy link"}</button>
+            <button className="btn" onClick={download} disabled={!png}><Download size={17} /> Download PNG</button>
+            <button className="btn ghost" onClick={() => window.print()}>Print</button>
+          </div>
+        </section>
+        <section className="card stack shop-qr-help">
+          <h2>Put it where people look</h2>
+          <div className="shop-qr-tip"><span>1</span><p>Print and place it at the billing counter or shop entrance.</p></div>
+          <div className="shop-qr-tip"><span>2</span><p>Customers scan with their own camera. No login is needed.</p></div>
+          <div className="shop-qr-tip"><span>3</span><p>Requests and overnight messages arrive in your Request inbox.</p></div>
+          <Notice>Demo page only. Anyone with the link opens sample shop data in their own browser. No live shop or database is connected.</Notice>
+        </section>
+      </div>
+    </div>
+  );
+}
+
 export default function ShopApp() {
   return (
     <div className="shop-app">
@@ -1646,6 +1721,7 @@ export default function ShopApp() {
         <Route path="bills" element={<Bills />} />
         <Route path="reports" element={<Reports />} />
         <Route path="settings" element={<Settings />} />
+        <Route path="qr" element={<ShopQr />} />
         <Route path="udhaar" element={<Udhaar />} />
         <Route
           path="*"

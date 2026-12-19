@@ -64,6 +64,7 @@ const menus: Record<Role, [string, string][]> = {
     ["bills", "Bill book"],
     ["udhaar", "Udhaar accounts"],
     ["reports", "Reports"],
+    ["qr", "Shop QR"],
     ["settings", "Shop settings"],
   ],
   admin: [
@@ -826,7 +827,7 @@ function Shell({ role }: { role: Role }) {
   const gated = role !== "customer" && !authenticated;
   return (
     <>
-      <Splash key={role} role={role} />
+      <Splash role={role} />
       <a href="#main" className="skip-link">
         Skip to content
       </a>
@@ -953,7 +954,7 @@ function Shell({ role }: { role: Role }) {
           </label>
         </div>
       </div>
-      <main id="main" className="main-container" key={role}>
+      <main id="main" className="main-container">
         {getStorageError() && <Notice tone="error">{getStorageError()}</Notice>}
         {login || gated ? (
           <Login role={role} onLogin={() => setAuthenticated(true)} />

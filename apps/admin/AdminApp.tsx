@@ -689,9 +689,10 @@ function Tickets() {
                 </article>
               ))}
             </div>
-            <form
-              className="stack"
-              onSubmit={(e) => {
+          <form
+            className="stack"
+            noValidate
+            onSubmit={(e) => {
                 e.preventDefault();
                 if (!reply.trim()) {
                   setMessage("Write a nonempty support reply before saving.");
