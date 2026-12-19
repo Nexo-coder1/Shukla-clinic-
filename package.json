@@ -1,5 +1,5 @@
 {
-  "name": "shukla-clinic",
+  "name": "dawai-dukan-helper",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -10,11 +10,9 @@
     "typecheck": "tsc --noEmit -p tsconfig.app.json"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.3.2",
-    "@fontsource-variable/noto-sans-devanagari": "^5.3.2",
-    "@tanstack/react-query": "^5.62.11",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@fontsource/hind": "^5.3.1",
     "clsx": "^2.1.1",
-    "firebase": "^13.5.0",
     "html-to-image": "^1.11.13",
     "jspdf": "^4.2.1",
     "lucide-react": "^1.91.0",
@@ -22,15 +20,17 @@
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.1.1",
     "tailwind-merge": "^3.7.3",
-    "zod": "^3.24.1"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.7.1",
     "postcss": "^8.5.35",
+    "prettier": "^3.10.3",
     "tailwindcss": "^3.4.19",
     "typescript": "~5.7.2",
     "vite": "^6.0.7"

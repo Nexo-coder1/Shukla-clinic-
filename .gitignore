@@ -11,3 +11,5 @@ dist
 functions/lib
 firebase-debug.log
 .firebase/
+.ideavo-attachments/
+artifacts/
